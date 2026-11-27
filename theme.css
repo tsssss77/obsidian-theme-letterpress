@@ -3321,8 +3321,26 @@ body .modal.mod-settings .checkbox-container::after {
   border-radius: 0 !important;
 }
 
-body .modal.mod-settings .slider::-webkit-slider-thumb {
+/* 滑杆的滑块：核心给的是白色圆点，在纸面上是两粒白斑。
+   改成墨色方头 + 细边框，和主题的"线与墨"一致。 */
+body .modal.mod-settings input[type='range'] {
+  background: var(--lp-rule) !important;
+  height: 2px !important;
+}
+
+body .modal.mod-settings .slider::-webkit-slider-thumb,
+body .modal.mod-settings input[type='range']::-webkit-slider-thumb {
   border-radius: 0 !important;
+  background: var(--lp-ink) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+body .modal.mod-settings .slider::-moz-range-thumb,
+body .modal.mod-settings input[type='range']::-moz-range-thumb {
+  border-radius: 0 !important;
+  background: var(--lp-ink) !important;
+  border: none !important;
 }
 
 body .modal.mod-settings .slider::-moz-range-thumb {

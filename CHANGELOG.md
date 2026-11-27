@@ -15,6 +15,22 @@
 
 ---
 
+## v1.0.57 — 2026-11-27
+
+设置界面的滑杆滑块原来是白色圆点（核心默认），在纸面上是两粒白斑。
+改成 2px 发丝轨道 + 墨色方头：
+
+```css
+body .modal.mod-settings input[type='range'] { background: var(--lp-rule) !important; height: 2px !important; }
+body .modal.mod-settings input[type='range']::-webkit-slider-thumb {
+  border-radius: 0 !important; background: var(--lp-ink) !important; border: none !important;
+}
+```
+
+回归 46/46 PASS。
+
+---
+
 ## v1.0.56 — 2026-11-27
 
 ### 设置项措辞：两个「段落模式」统一说法
