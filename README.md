@@ -4,7 +4,7 @@
 
 为中文长文阅读而写的 Obsidian 主题：暖中性灰的纸、近黑的墨、宽度一律 1px 的发丝线，以及**只有两种彩色**的一套语义。
 
-![阅读视图](assets/reading-1.png)
+![实时预览：版面与排版](assets/live-1.png)
 
 > An editorial theme for Obsidian: warm paper, ink, hairline rules, and exactly two accents — ink-blue for structure, vermilion for annotations. Built around Chinese long-form typography (2-character first-line indent, 34-character measure, hanging punctuation ornaments).
 
@@ -75,13 +75,13 @@
 - **属性区当表单**：键名小、淡、带字距；值用正文色。
 - **纸面是两层**：底层一张无缝**亚麻布纹**（浅/深各一，256×256 瓦片 base64 内嵌在 `theme.css` 里），上面再乘一层约 5% 的**细噪点**。默认只铺正文与编辑器；打开「界面 · 布纹」后侧栏、顶栏、菜单也铺同一张。两层都是背景图，不占布局，翻页时纸不动、字在纸上走。
 
-![账簿式表格与清单](assets/reading-2.png)
+![实时预览：账簿式表格与清单](assets/live-2.png)
 
 ## 实时预览
 
 主题以编辑器为主要场景，不是"阅读模式的附属"：
 
-![编辑器](assets/editor.png)
+![实时预览：标签、着重号与多色高亮](assets/live-3.png)
 
 段首缩进、两端对齐、标题记号、账簿表格、朱红复选框、题花、页面注在编辑模式里同样生效；只有左侧那条「版心线」是阅读视图专属。
 
@@ -162,5 +162,6 @@ node .workbuddy/verify-theme.cjs
 ## 许可
 
 [MIT](LICENSE)
+
 
 
