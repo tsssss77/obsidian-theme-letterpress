@@ -1,0 +1,9 @@
+{
+  "id": "letterpress-sidebar-sync",
+  "name": "Letterpress 侧栏宽度同步",
+  "version": "1.0.0",
+  "minAppVersion": "1.6.0",
+  "description": "让悬浮侧栏与固定侧栏共用一个宽度：可拖动、双向同步、由 Obsidian 的 workspace 布局持久记忆。",
+  "author": "Letterpress",
+  "isDesktopOnly": true
+}

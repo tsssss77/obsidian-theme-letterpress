@@ -45,8 +45,38 @@ settings:
         description: 一行 34 字上下（默认）
   -
     id: lp-paragraph-space
-    title: 段落改为段间留白
-    description: 仅阅读模式生效：取消段首缩进，改用段间距分隔。
+    title: 段落改为段间留白（阅读模式）
+    description: 仅阅读模式生效：取消段首缩进，改用段间距分隔。实时预览的同一件事用下面的「实时预览改为顶格」。
+    type: class-toggle
+    default: false
+  -
+    id: lp-live-flush
+    title: 实时预览改为顶格（取消首行缩进）
+    description: 打开后，编辑 / 实时预览里的正文段落不再缩进两字，改为顶格起排。只影响实时预览；阅读模式用上面那项。
+    type: class-toggle
+    default: false
+  -
+    id: lp-no-list-indent
+    title: 关闭「正文带出的列表」右移
+    description: 默认紧接正文段落的一级列表会整块右移，让圆点对齐段首两字；打开这一项后它也贴左缘。标题后、空行后的清单本来就不缩进，不受影响。
+    type: class-toggle
+    default: false
+  -
+    id: lp-hide-indent-guide
+    title: 隐藏缩进参考线（大纲线）
+    description: 关掉列表左侧那条竖向细线，缩进本身不变。实时预览与阅读模式都生效。
+    type: class-toggle
+    default: false
+  -
+    id: lp-table-full-width
+    title: 表格铺满版心（取消居中）
+    description: 默认表格按内容宽度收缩、整块居中；打开后恢复拉满整行、左缘对齐。列很多或需要横向滚动的宽表更适合这一档。
+    type: class-toggle
+    default: false
+  -
+    id: lp-table-center-text
+    title: 表格文字居中
+    description: 单元格内容居中对齐（默认表头与正文都左对齐）。想要的是「文字居中」而不是「整块表格居中」时用这一项，两项可同时生效。
     type: class-toggle
     default: false
   -
@@ -98,6 +128,13 @@ settings:
     type: class-toggle
     default: true
   -
+    id: lp-hover-side-width
+    title: 悬浮侧栏宽度（回退值）
+    description: 未启用 sidebar-sync 插件时用的宽度。启用插件后，这里会被 Obsidian 记住的固定侧栏宽度自动覆盖，并且拖悬浮侧栏的边界会双向写回。
+    type: variable-number
+    format: px
+    default: 320
+  -
     id: lp-hide-mobile-read
     title: 移动端隐藏「阅读视图」按钮
     description: 右上角那个书本图标。默认隐藏，需要时在「更多选项」里仍可切换。
@@ -134,6 +171,8 @@ settings:
 
   --lp-ink-blue: #2e4f66;
   --lp-ink-blue-deep: #1e3a4d;
+  /* 链接 hover 专用：比常态明显沉一档，不靠衬底也能一眼看出变化 */
+  --lp-link-hover: #123047;
   --lp-vermilion: #b03a2c;
   --lp-vermilion-deep: #8d2b1f;
 
@@ -198,6 +237,8 @@ settings:
 
   --lp-ink-blue: #8fb6cb;
   --lp-ink-blue-deep: #b3d0df;
+  /* 墨夜下反过来提亮，与常态拉开同样的差距 */
+  --lp-link-hover: #d9ecf7;
   --lp-vermilion: #e0796a;
   --lp-vermilion-deep: #ef9a8d;
 
@@ -409,14 +450,14 @@ body.theme-dark {
 
   /* —— 链接与标签 —— */
   --link-color: var(--lp-ink-blue);
-  --link-color-hover: var(--lp-ink-blue-deep);
+  --link-color-hover: var(--lp-link-hover);
   --link-external-color: var(--lp-ink-blue);
-  --link-external-color-hover: var(--lp-ink-blue-deep);
+  --link-external-color-hover: var(--lp-link-hover);
   --link-decoration: none;
   --link-decoration-hover: none;
   --link-external-decoration: none;
   --link-external-decoration-hover: none;
-  --link-unresolved-color: var(--lp-ink-faint);
+  --link-unresolved-color: var(--lp-ink-mute);
   --link-unresolved-opacity: 1;
 
   --tag-color: var(--lp-ink-blue);
@@ -720,11 +761,39 @@ body:not(.is-mobile) .workspace-split.mod-sidedock > .workspace-leaf-resize-hand
 .markdown-rendered th p,
 .markdown-rendered .callout p,
 .markdown-rendered .markdown-embed p,
+.markdown-rendered .footnotes p,
 .markdown-rendered figcaption,
 .markdown-rendered .math-block p {
   text-indent: 0;
   text-align: start;
 }
+
+/* v1.0.49 删除了「标签独占段首就不缩进」（p:has(> a.tag:first-child)）。
+   原因是 CSS 的 :first-child 只数元素、数不到文字节点：只要段落里有标签、
+   且它是第一个*元素*，哪怕前面还写着「行内标签 —— 」这样的文字，规则照样命中，
+   把整段缩进吃掉。纯 CSS 判断不了「标签前面有没有文字」，所以统一保留 2em。 */
+
+/* —— 从属列表：解决「段落 + 列表」混排时列表显得太靠左 ——
+   紧跟正文段落的一级列表是那段话的补充，把它整体右移，让圆点落在
+   「段落首行缩进」那条竖线上，视觉上成为段落的下一层。
+   关键是只选 p + ul/ol：独立列表（前面是标题、分割线或文首）完全不动，
+   纯列表排版因此不会浪费最左侧的空间。
+   :not(li > p) 排除列表项内部的段落，免得把嵌套列表也一起推走。
+   3em = 段首缩进 2em + 核心列表自带 1em，圆点正好压在段首两字上。
+   v1.0.47 起不再读 --lp-sub-list-indent：那个变量只在实时预览的
+   --lp-list-align 为空时才生效，而用户一开「关闭正文带出的列表右移」
+   就彻底读不到，属于假开关，已删除。 */
+.markdown-rendered p:not(li > p) + ul,
+.markdown-rendered p:not(li > p) + ol {
+  padding-inline-start: 3em;
+}
+
+/* 引导语和它带出来的列表贴紧一点，读起来是一个组而不是两个块 */
+.markdown-rendered p:not(li > p):has(+ ul),
+.markdown-rendered p:not(li > p):has(+ ol) {
+  margin-block-end: 0.35em;
+}
+
 
 /* 段间留白模式：关掉缩进，拉开间距（用 Style Settings 切换） */
 body.lp-paragraph-space {
@@ -733,6 +802,12 @@ body.lp-paragraph-space {
 
 body.lp-paragraph-space .markdown-rendered p {
   text-indent: 0;
+}
+
+/* 段间留白模式里段落本来就不缩进，从属列表自然也不必再挂进去 */
+body.lp-paragraph-space .markdown-rendered p:not(li > p) + ul,
+body.lp-paragraph-space .markdown-rendered p:not(li > p) + ol {
+  padding-inline-start: 1.55em;
 }
 
 /* —— 列表 —— */
@@ -915,11 +990,44 @@ body.lp-paragraph-space .markdown-rendered p {
 }
 
 /* —— 表格：账簿。双线表头、竖发丝线、注释体数字 —— */
+/* 表格按内容宽度收缩、整块居中，像铅印书里嵌在版心中央的一块表，
+   而不是拉满整行。核心 CSS 只给了 .markdown-rendered table 的
+   margin-block / border-collapse，没有设 width —— 所以 table 本来就是
+   shrink-to-fit，一句 margin-inline:auto 就能把剩余空白平分、完成居中。
+   故意不写 width，避免盖掉 Dataview 之类插件自己的宽度声明。 */
 .markdown-rendered table {
   border-collapse: collapse;
   border: none;
   font-size: 0.94em;
   margin-block: 1.3em;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+/* Dataview / Bases 是数据视图，列多、自带铺满与横向滚动，不参与版心居中。
+   只复位本主题加的两条，不碰 width，插件自己的布局完全保留。 */
+.markdown-rendered .dataview table,
+.markdown-rendered .block-language-dataview table,
+.markdown-rendered table.table-view-table {
+  max-width: none;
+  margin-inline: 0;
+}
+
+/* 回退档：表格铺满版心、左缘对齐（Style Settings: lp-table-full-width） */
+body.lp-table-full-width .markdown-rendered table {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+}
+
+/* 可选：单元格文字居中（Style Settings: lp-table-center-text）。
+   阅读模式 th 与实时预览 th 都写了 text-align:start，所以两种视图的
+   th / td 都要显式覆盖；与「整块居中」可同时生效，互不干扰。 */
+body.lp-table-center-text .markdown-rendered th,
+body.lp-table-center-text .markdown-rendered td,
+body.lp-table-center-text .markdown-source-view.mod-cm6 .cm-table-widget th,
+body.lp-table-center-text .markdown-source-view.mod-cm6 .cm-table-widget td {
+  text-align: center;
 }
 
 .markdown-rendered th {
@@ -961,45 +1069,87 @@ body.lp-paragraph-space .markdown-rendered p {
   text-decoration-thickness: 1px;
   text-underline-offset: 0.22em;
   text-decoration-color: color-mix(in srgb, var(--lp-ink-blue) 42%, transparent);
+  transition: color 0.16s ease, text-decoration-color 0.16s ease;
 }
 
+/* hover 只靠颜色拉开差距（用户不要衬底）：文字沉进更深的蓝黑，
+   点线转实线并同色加深。不加 background / 圆角 / box-decoration-break。
+   标签、脚注有自己的 hover 规则且选择器更长，不受影响。 */
 .markdown-rendered a:hover {
+  color: var(--lp-link-hover);
   text-decoration-style: solid;
-  text-decoration-color: var(--lp-ink-blue);
+  text-decoration-color: var(--lp-link-hover);
 }
 
 .markdown-rendered a.internal-link {
   color: var(--lp-ink);
 }
 
-.markdown-rendered a.internal-link:hover {
-  color: var(--lp-ink-blue);
-}
-
 .markdown-rendered a.external-link {
   color: var(--lp-ink-blue);
 }
 
-.markdown-rendered a.external-link::after {
-  content: "↗";
-  font-size: 0.72em;
-  line-height: 1;
-  vertical-align: 0.32em;
-  margin-inline-start: 0.12em;
-  color: var(--lp-ink-blue);
-}
+/* 外链的小箭头两种视图都交给 Obsidian 自带的那枚：阅读模式是
+   .external-link 的 background SVG，实时预览核心自己也带箭头（真机确认）。
+   主题一律不再另挂 ↗，否则两枚叠在一起就是「双箭头」。 */
 
 .markdown-rendered a.is-unresolved {
-  color: var(--lp-ink-faint);
+  color: var(--link-unresolved-color);
   text-decoration-style: dashed;
 }
 
-.markdown-source-view .cm-hmd-internal-link .cm-underline {
+/* 实时预览：内链像书里的交叉引用——蓝黑文字 + 安静细实线；
+   外链点线 + 核心自带箭头；未建笔记用灰色虚线，三种状态一眼可辨。 */
+.markdown-source-view.mod-cm6.is-live-preview .cm-hmd-internal-link,
+.markdown-source-view.mod-cm6.is-live-preview :is(.cm-hmd-external-link, .cm-link, .cm-url) {
+  color: var(--lp-ink-blue);
+  transition: color 0.16s ease;
+}
+
+.markdown-source-view.mod-cm6.is-live-preview .cm-hmd-internal-link .cm-underline,
+.markdown-source-view.mod-cm6.is-live-preview :is(.cm-hmd-external-link, .cm-link:not(.cm-hmd-footnote), .cm-url) > .cm-underline {
   text-decoration-line: underline;
-  text-decoration-style: dotted;
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-  text-decoration-color: color-mix(in srgb, var(--lp-ink-blue) 40%, transparent);
+  text-underline-offset: 0.22em;
+  text-decoration-skip-ink: auto;
+  transition: text-decoration-color 0.16s ease;
+}
+
+.markdown-source-view.mod-cm6.is-live-preview .cm-hmd-internal-link .cm-underline {
+  text-decoration-style: solid;
+  text-decoration-color: color-mix(in srgb, var(--lp-ink-blue) 48%, transparent);
+}
+
+.markdown-source-view.mod-cm6.is-live-preview :is(.cm-hmd-external-link, .cm-link:not(.cm-hmd-footnote), .cm-url) > .cm-underline {
+  text-decoration-style: dotted;
+  text-decoration-color: color-mix(in srgb, var(--lp-ink-blue) 55%, transparent);
+}
+
+/* hover 同样只靠颜色，不加衬底 / 圆角 / box-decoration-break。 */
+.markdown-source-view.mod-cm6.is-live-preview .cm-hmd-internal-link:hover,
+.markdown-source-view.mod-cm6.is-live-preview :is(.cm-hmd-external-link, .cm-link, .cm-url):hover {
+  color: var(--lp-link-hover);
+}
+
+.markdown-source-view.mod-cm6.is-live-preview .cm-hmd-internal-link:hover .cm-underline,
+.markdown-source-view.mod-cm6.is-live-preview :is(.cm-hmd-external-link, .cm-link:not(.cm-hmd-footnote), .cm-url):hover > .cm-underline {
+  text-decoration-style: solid;
+  text-decoration-color: var(--lp-link-hover);
+}
+
+/* 实时预览外链的 ↗ 也交给核心；主题不再画，避免双箭头。 */
+
+.markdown-source-view.mod-cm6.is-live-preview .cm-hmd-internal-link.is-unresolved,
+.markdown-source-view.mod-cm6.is-live-preview .cm-hmd-internal-link.is-unresolved .cm-underline {
+  color: var(--link-unresolved-color);
+  text-decoration-style: dashed;
+  text-decoration-color: var(--lp-rule-strong);
+}
+
+/* 光标所在行露出 Markdown 标记时，标记仍退成淡灰，不抢正文的链接色。 */
+.markdown-source-view.mod-cm6 :is(.cm-hmd-internal-link, .cm-hmd-external-link, .cm-link, .cm-url) .cm-formatting {
+  color: var(--lp-ink-faint);
+  text-decoration: none;
 }
 
 /* —— 标签 —— */
@@ -1036,12 +1186,6 @@ body.lp-paragraph-space .markdown-rendered p {
 
 .tag:hover,
 .markdown-rendered a.tag:hover {
-  background-color: color-mix(in srgb, var(--lp-ink-blue) 8%, transparent);
-  border-color: var(--lp-ink-blue);
-  color: var(--lp-ink-blue-deep);
-}
-
-.tag:hover {
   background: var(--tag-background-hover);
   border-color: var(--tag-border-color-hover);
   color: var(--lp-ink-blue-deep);
@@ -1110,7 +1254,17 @@ body.theme-dark {
 }
 
 .markdown-rendered .footnotes ol {
-  padding-inline-start: 1.2em;
+  padding-inline-start: 1.35em;
+}
+
+.markdown-rendered .footnotes li {
+  margin-block: 0.45em;
+  line-height: 1.65;
+}
+
+.markdown-rendered .footnotes li::marker {
+  color: var(--lp-vermilion);
+  font-variant-numeric: tabular-nums;
 }
 
 .markdown-rendered a.footnote-link,
@@ -1119,6 +1273,78 @@ body.theme-dark {
   text-decoration: none;
   font-size: 0.82em;
   vertical-align: 0.2em;
+}
+
+.markdown-rendered .footnote-ref {
+  margin-inline: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+.markdown-rendered .footnote-ref a,
+.markdown-rendered a.footnote-backref {
+  color: var(--lp-vermilion);
+  text-decoration: none;
+}
+
+.markdown-rendered a.footnote-backref {
+  margin-inline-start: 0.45em;
+  color: var(--lp-ink-blue);
+}
+
+.markdown-rendered .footnote-ref a:hover,
+.markdown-rendered a.footnote-backref:hover {
+  color: var(--lp-vermilion-deep);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+/* 实时预览没有阅读视图末尾的 footnotes 容器，但引用 token 和定义行
+   仍然可以整理：正文里的编号用朱红上标，定义行用细侧线与注释字号。 */
+.markdown-source-view.mod-cm6.is-live-preview .cm-hmd-footnote,
+.markdown-source-view.mod-cm6 .cm-footref {
+  color: var(--lp-vermilion);
+}
+
+.markdown-source-view.mod-cm6.is-live-preview .cm-hmd-footnote .cm-underline {
+  color: var(--lp-vermilion);
+  font-size: 0.82em;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  vertical-align: 0.2em;
+}
+
+.markdown-source-view.mod-cm6.is-live-preview .cm-hmd-footnote:hover,
+.markdown-source-view.mod-cm6.is-live-preview .cm-hmd-footnote:hover .cm-underline {
+  color: var(--lp-vermilion-deep);
+}
+
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-footnote {
+  border-inline-start: 1px solid var(--lp-rule-strong);
+  padding-block: 0.12em;
+  padding-inline-start: 1.1em;
+  color: var(--lp-ink-mute);
+  font-size: 0.9em;
+  line-height: 1.65;
+  text-indent: 0;
+}
+
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-footnote .cm-hmd-footnote .cm-underline {
+  font-size: 1em;
+  vertical-align: baseline;
+}
+
+/* 核心「脚注」侧栏沿用同一套编号与分隔线，不再退回默认 accent 色。 */
+.footnotes-view {
+  --footnote-id-color: var(--lp-vermilion);
+  --footnote-id-color-no-occurrences: var(--lp-ink-faint);
+  --footnote-divider-color: var(--lp-rule);
+  --footnote-divider-color-active: var(--lp-ink-blue);
+  --footnote-input-background: transparent;
+  --footnote-input-background-active: var(--lp-tint);
+}
+
+.footnotes-view .footnote-id {
+  font-variant-numeric: tabular-nums;
 }
 
 /* —— 图片与嵌入 —— */
@@ -1532,6 +1758,10 @@ select {
 
 input[type="text"]:focus,
 input[type="search"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+input[type="number"]:focus,
+input[type="date"]:focus,
 textarea:focus,
 select:focus {
   border-color: var(--lp-ink-blue);
@@ -1975,8 +2205,15 @@ body.lp-width-wide {
 }
 
 
-body.lp-no-grain .markdown-reading-view .markdown-preview-view,
-body.lp-no-grain .markdown-source-view.mod-cm6 .cm-scroller {
+/* 只关闭噪点，不误伤仍然开启的布纹。 */
+body.lp-no-grain.lp-linen .markdown-reading-view .markdown-preview-view,
+body.lp-no-grain.lp-linen .markdown-source-view.mod-cm6 .cm-scroller {
+  background-image: var(--lp-linen);
+  background-blend-mode: normal;
+}
+
+body.lp-no-grain:not(.lp-linen) .markdown-reading-view .markdown-preview-view,
+body.lp-no-grain:not(.lp-linen) .markdown-source-view.mod-cm6 .cm-scroller {
   background-image: none;
 }
 
@@ -2026,6 +2263,13 @@ body.lp-flat {
 
   .markdown-rendered table {
     font-size: 0.85em;
+  }
+
+  /* 打印时也保持表格居中；用户选了「铺满版心」就照他的选择 */
+  body:not(.lp-table-full-width) .markdown-rendered table {
+    width: auto;
+    max-width: 100%;
+    margin-inline: auto;
   }
 
   .markdown-rendered a {
@@ -2130,10 +2374,6 @@ body.is-mobile {
   --lp-measure: 100%;
 }
 
-.is-mobile .markdown-rendered p {
-  text-indent: 2em;
-}
-
 .is-mobile .inline-title {
   padding-block: 0.6em 0.4em;
 }
@@ -2143,7 +2383,8 @@ body.is-mobile {
   .workspace-tab-header,
   .menu-item,
   .suggestion-item,
-  .nav-file-title {
+  .nav-file-title,
+  .workspace-split.mod-sidedock {
     transition: none;
   }
 }
@@ -2168,6 +2409,85 @@ body.is-mobile {
   text-indent: 0;
 }
 
+/* 实时预览顶格档（Style Settings：lp-live-flush）。
+   只把正文段落的两字缩进去掉，两端对齐保留；标题 / 清单 / 引用本来就
+   text-indent: 0，不受影响。阅读模式的同类开关是 lp-paragraph-space。 */
+body.lp-live-flush .markdown-source-view.mod-cm6 .cm-line:not([class*="HyperMD"]):not(.cm-hmd-frontmatter) {
+  text-indent: 0;
+}
+
+/* v1.0.49 同样删除了实时预览的「行首标签不缩进」
+   （.cm-line:has(> .cm-hashtag-begin:first-child)）。原因与阅读模式一致：
+   一行写成「行内标签 —— #tag」时，标签仍是该行的第一个元素，缩进被误删。
+   现在所有正文段落（含带标签的）统一 2em 缩进。 */
+
+/* ——— 实时预览的「上下文感知」列表 ———
+   判据只有一条：一级列表项紧邻的上一行是不是正文。
+     · 上一行是正文段落 → 这整个列表块右移，一级圆点对齐段首两字；
+     · 上一行是标题 / 其他列表项 / 空行 / 文首 → 列表贴核心左缘，不做任何缩进。
+
+   为什么用 + 链而不是 ~：
+   CM6 的列表行是扁平的 .cm-line 兄弟，没有「列表块」容器。~ 是通用兄弟选择器，
+   它没有「块到此结束」的概念 —— 只要文档前面出现过一段正文，后面所有清单
+   （包括标题下的）都会被选中。v1.0.43 就是这么让标题前的清单也一起右移的
+   （真机量到：段首 88 / 大纲线 63 / 圆点 99）。+ 链逐行递推，链一断就停，
+   天然等于「同一列表块的第 N 行」（一级二级都算，层级递进交给核心的行首空白）。枚举到 20 行，超过 20 项的清单第 21 项起
+   回到核心默认位置。
+
+   为什么排除 br：
+   CM6 的空行是 <div class="cm-line"><br></div>，不带任何 HyperMD 类，光看类名
+   会被当成正文。:not(..., :has(>br)) 把空行排除掉，对应「上一行是空行 → 贴左缘」。
+
+   为什么只设 --list-padding-inline-start，不碰 padding / text-indent：
+   核心先量「行首空白 + 列表标记」的宽度 f，再给整行写行内
+   style="text-indent:-f; padding-inline-start:f" 这一对悬挂缩进。主题一旦直接
+   覆盖这两个属性，就只剩一半 —— v1.0.42 因此把圆点拉左了。设前缀变量等于让
+   核心自己把 f 重新量对，正负值始终成对（回归脚本有断言守这条）。
+
+   已知边界：列表项之间若夹着普通空行，+ 链在那里断开，后面的项不再右移；
+   带 HyperMD 类的空行不会断链。两种都属罕见排版，暂不为它加复杂度。 */
+.mod-cm6.is-live-preview .cm-line:not([class*=HyperMD],:has(>br)) + .HyperMD-list-line,
+.mod-cm6.is-live-preview .cm-line:not([class*=HyperMD],:has(>br)) + .HyperMD-list-line + .HyperMD-list-line,
+.mod-cm6.is-live-preview .cm-line:not([class*=HyperMD],:has(>br)) + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line,
+.mod-cm6.is-live-preview .cm-line:not([class*=HyperMD],:has(>br)) + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line,
+.mod-cm6.is-live-preview .cm-line:not([class*=HyperMD],:has(>br)) + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line,
+.mod-cm6.is-live-preview .cm-line:not([class*=HyperMD],:has(>br)) + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line,
+.mod-cm6.is-live-preview .cm-line:not([class*=HyperMD],:has(>br)) + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line,
+.mod-cm6.is-live-preview .cm-line:not([class*=HyperMD],:has(>br)) + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line,
+.mod-cm6.is-live-preview .cm-line:not([class*=HyperMD],:has(>br)) + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line,
+.mod-cm6.is-live-preview .cm-line:not([class*=HyperMD],:has(>br)) + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line,
+.mod-cm6.is-live-preview .cm-line:not([class*=HyperMD],:has(>br)) + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line,
+.mod-cm6.is-live-preview .cm-line:not([class*=HyperMD],:has(>br)) + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line,
+.mod-cm6.is-live-preview .cm-line:not([class*=HyperMD],:has(>br)) + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line,
+.mod-cm6.is-live-preview .cm-line:not([class*=HyperMD],:has(>br)) + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line,
+.mod-cm6.is-live-preview .cm-line:not([class*=HyperMD],:has(>br)) + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line,
+.mod-cm6.is-live-preview .cm-line:not([class*=HyperMD],:has(>br)) + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line,
+.mod-cm6.is-live-preview .cm-line:not([class*=HyperMD],:has(>br)) + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line,
+.mod-cm6.is-live-preview .cm-line:not([class*=HyperMD],:has(>br)) + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line,
+.mod-cm6.is-live-preview .cm-line:not([class*=HyperMD],:has(>br)) + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line,
+.mod-cm6.is-live-preview .cm-line:not([class*=HyperMD],:has(>br)) + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line + .HyperMD-list-line {
+  --list-padding-inline-start: var(--lp-list-align, 2em);
+}
+
+/* 单独关掉「正文带出的列表右移」（Style Settings：lp-no-list-indent）。
+   把对齐量还原成核心默认前缀，圆点回到左缘；不碰段落缩进。 */
+body.lp-no-list-indent {
+  --lp-list-align: var(--list-indent-editing);
+}
+
+/* 隐藏缩进参考线（Style Settings：lp-hide-indent-guide）。
+   核心的线画在 .cm-indent:before 的 border-inline-end 上，颜色与宽度分别读
+   --indentation-guide-color / --indentation-guide-width；阅读模式的
+   li > ul:before 用的是同一组变量，所以一处覆盖两边都生效。
+   不用 display:none —— 那条伪元素还参与行内盒的占位，隐藏掉会让列表行的
+   高度与缩进计算跟着变；把颜色改透明、宽度归零最安全。 */
+body.lp-hide-indent-guide {
+  --indentation-guide-color: transparent;
+  --indentation-guide-color-active: transparent;
+  --indentation-guide-width: 0px;
+  --indentation-guide-width-active: 0px;
+}
+
 /* 标题标记：H2 一枚小方块，H3 一枚菱形，和阅读视图同一套语言 */
 .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-2::before {
   content: "";
@@ -2190,6 +2510,68 @@ body.is-mobile {
   vertical-align: 0.18em;
 }
 
+/* 引用（实时预览）：退回最简版 —— 只把核心那条线染成朱红，主题不另画线。
+   obsidian.asar 里核心本来就在两处画引用竖线：
+     .markdown-source-view.mod-cm6.is-live-preview .HyperMD-quote:before（inset-inline-start:0）
+     .markdown-source-view.mod-cm6 .cm-blockquote-border:before（贴着透明占位「>」）
+   两条都读 --blockquote-border-color / --blockquote-border-thickness，
+   02 区已配成朱红 / 2px。只要主题不给引用行加 padding-inline-start，
+   这两处线就在行首重合，看起来正是单独一条朱红线。
+   v1.0.35–1.0.38 曾把阅读视图的侧线 + 挂角引号搬进来（还试图用 content:none
+   关掉核心的线），主题 border 与核心线被 1.9em 的 padding 拉开，真机始终是
+   两条竖线，多次修补未果；用户要求「别整花活」，故整块撤销，一条规则都不留。
+   阅读视图（03 区）的朱红侧线与挂角引号是用户喜欢的样式，保留不变。
+   注意：以后若再想给实时预览引用加样式，别碰 padding-inline-start /
+   border-inline-start，也别关核心的 ::before —— 那正是双线的来源。 */
+
+/* 引用 / callout 里的列表不做「从属右移」。
+   上面那条 3em 是给正文段落对齐用的（正文段首缩进 2em，圆点压在那条线上）；
+   引用与 callout 里的正文本身不缩进，再叠 3em 就只是把整个列表推到很远处
+   ——真机量到 callout 里圆点比正文多出约 3.5em。
+   核心在阅读模式本来就有 `.markdown-rendered ul{padding-inline-start:0}` +
+   `ul>li{margin-inline-start:3ch}`，圆点靠 .list-bullet 浮动到 -.8em，正好
+   落在「输入 - 的位置」。所以这里回到 0，而不是留一点缩进；不限于「段落之后」
+   的列表，callout 直接以列表开头时也用同一套（否则两种开头会差 1.55em）。
+   注意 callout 在实时预览里是渲染成 HTML 的（.callout / .callout-content），
+   所以这些选择器不带 .markdown-rendered 前缀也要写一份。 */
+.markdown-rendered :is(.callout, blockquote) ul,
+.markdown-rendered :is(.callout, blockquote) ol,
+:is(.callout, blockquote) ul,
+:is(.callout, blockquote) ol {
+  padding-inline-start: 0;
+}
+
+/* 引用里的列表圆点（实时预览）。
+   核心只给正文里的列表行插入 .list-bullet 圆点组件；引用行里的列表标记被
+   当成普通文本，于是看到的是原始的「- 」（实测：引用里写列表不渲染圆点）。
+   这里不改变宽度地把它换成一个圆点：
+     · :not(:has(.list-bullet)) 只在核心没插圆点组件时才动手，将来核心修好了
+       也不会出现两个点；
+     · 文字设 transparent 隐藏「-」，但保留它占的宽度 —— 核心量出来的行内
+       text-indent / padding 那一对依赖这个宽度，所以不能用 font-size:0 或
+       display:none（那会让折行位置和缩进全乱）；
+     · 圆点用 ::after 画，尺寸 / 圆角 / 颜色沿用核心与主题的同一套变量。
+   只作用于无序列表（.cm-formatting-list-ul），有序列表的数字保持原样。 */
+.markdown-source-view.mod-cm6.is-live-preview
+  .cm-line[class*="HyperMD-quote"] .cm-formatting-list-ul:not(:has(.list-bullet)) {
+  position: relative;
+  color: transparent;
+}
+
+.markdown-source-view.mod-cm6.is-live-preview
+  .cm-line[class*="HyperMD-quote"] .cm-formatting-list-ul:not(:has(.list-bullet))::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0.06em;
+  inset-block-start: 50%;
+  inline-size: var(--list-bullet-size, 0.3em);
+  block-size: var(--list-bullet-size, 0.3em);
+  border-radius: var(--list-bullet-radius, 50%);
+  background-color: var(--lp-ink-mute);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
 /* 分割线：实时预览里是 .hr 容器里一条 flex 的 <hr>，题花照样用背景层画 */
 .markdown-source-view.mod-cm6 hr {
   border: none;
@@ -2210,6 +2592,15 @@ body.is-mobile {
 }
 
 /* 表格：实时预览里的表格是渲染出来的 table，账簿样式照搬过来 */
+
+/* 光标进入单元格时，核心把单元格内容变成 CM6 的一行 .cm-line（包在
+   .table-cell-wrapper 里）。它没有 HyperMD 前缀，会被 09 区「段首缩进 2em」
+   命中 —— 每个单元格的第一行都莫名其妙空两格。表格里一律清零。
+   选择器写全两个 :not 是为了让特异性高过那条缩进规则（6 个类 > 5 个类）。 */
+.markdown-source-view.mod-cm6 .cm-table-widget .cm-line:not([class*="HyperMD"]):not(.cm-hmd-frontmatter) {
+  text-indent: 0;
+}
+
 .markdown-source-view.mod-cm6 .cm-table-widget th {
   border: none;
   border-bottom: 3px double color-mix(in srgb, var(--lp-ink-blue) 34%, var(--lp-rule-strong));
@@ -2231,6 +2622,25 @@ body.is-mobile {
 .markdown-source-view.mod-cm6 .cm-table-widget th + th,
 .markdown-source-view.mod-cm6 .cm-table-widget td + td {
   border-inline-start: 1px solid color-mix(in srgb, var(--lp-rule) 62%, transparent);
+}
+
+/* 表格居中（实时预览）：Obsidian 在这里的结构是
+     .cm-table-widget  ← 核心给了 padding、margin:0 -X !important、overflow-x:auto
+       └ .table-wrapper  ← 核心 width:fit-content
+         └ table
+   所以居中的目标是内层 wrapper：它有确定宽度、不带 !important，
+   margin-inline:auto 才生效。绝不能去改外层 widget 的 margin（核心是
+   !important，且那道负边距是留给表格拖动手柄的）。宽表溢出时 auto margin
+   会自动归零，仍能从左往右滚动 —— 正好是 overflow-x:auto 需要的退化行为。
+   内层 table 也一起设，兼容没有 .table-wrapper 的版本。 */
+.markdown-source-view.mod-cm6 .cm-table-widget .table-wrapper,
+.markdown-source-view.mod-cm6 .cm-table-widget table {
+  margin-inline: auto;
+}
+
+body.lp-table-full-width .markdown-source-view.mod-cm6 .cm-table-widget .table-wrapper,
+body.lp-table-full-width .markdown-source-view.mod-cm6 .cm-table-widget table {
+  margin-inline: 0;
 }
 /* -----------------------------------------------------------------------------
    11 · mermaid：把正文排版隔离在图表外面
@@ -2344,32 +2754,61 @@ body.is-mobile {
    12 · 编辑器里的标签、着重号，以及行首标签的缩进
    -------------------------------------------------------------------------- */
 
-/* 实时预览里一个标签被拆成两个 span（# 和正文），所以框要分两半拼：
-   左边的 span 画左/上/下，右边的画右/上/下，拼起来才是一个完整的框。 */
+/* 实时预览会把标签拆成 #、路径和结尾几个 span。
+   统一字号、行高和上下框，再由 begin/end 补齐左右框；最后一段画出与
+   阅读视图相同的右下细衬线。多段标签（如 #小说/人物）也不会断框。 */
+.markdown-source-view.mod-cm6 .cm-hashtag {
+  position: relative;
+  display: inline-block;
+  border: 0;
+  border-block: 2px solid color-mix(in srgb, var(--lp-ink-blue) 72%, transparent);
+  border-radius: 0;
+  padding-block: 0.1em 0.14em;
+  background: transparent;
+  color: var(--lp-ink-blue);
+  font-size: 0.74em;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  line-height: 1.5;
+  text-decoration: none;
+  vertical-align: 0.02em;
+}
+
 .markdown-source-view.mod-cm6 .cm-hashtag-begin {
   border-inline-start: 2px solid color-mix(in srgb, var(--lp-ink-blue) 72%, transparent);
-  border-block: 2px solid color-mix(in srgb, var(--lp-ink-blue) 72%, transparent);
-  padding-inline-start: 0.45em;
+  padding-inline-start: 0.55em;
 }
 
 .markdown-source-view.mod-cm6 .cm-hashtag-end {
-  position: relative;
   border-inline-end: 2px solid color-mix(in srgb, var(--lp-ink-blue) 72%, transparent);
-  border-block: 2px solid color-mix(in srgb, var(--lp-ink-blue) 72%, transparent);
-  padding-inline-end: 0.45em;
+  padding-inline-end: 0.55em;
 }
 
-/* 编辑器里用 box-shadow 画外层那道细线（inline span 外侧的伪元素不可靠） */
-.markdown-source-view.mod-cm6 .cm-hashtag-end {
-  box-shadow: 3px 3px 0 -2.5px color-mix(in srgb, var(--lp-ink-blue) 40%, transparent);
+.markdown-source-view.mod-cm6 .cm-hashtag-end::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  pointer-events: none;
+  background:
+    linear-gradient(to left, currentColor 0 100%) right bottom / 62% 1px no-repeat,
+    linear-gradient(to top, currentColor 0 100%) right bottom / 1px 58% no-repeat;
+  opacity: 0.7;
+}
+
+.markdown-source-view.mod-cm6 .cm-hashtag:hover {
+  background-color: color-mix(in srgb, var(--lp-ink-blue) 8%, transparent);
+  border-color: var(--lp-ink-blue);
+  color: var(--lp-ink-blue-deep);
 }
 
 
 /* 中文的「斜体」不倾斜，改用着重号。
-   用背景圆点而不是 text-emphasis：后者在 Chrome 里会把这行撑高、而且点离字太远。 */
+   用背景圆点而不是 text-emphasis：后者在 Chrome 里会把这行撑高、而且点离字太远。
+   只在阅读视图与实时预览的正文 token 上画点；源码模式保持纯文本，
+   并明确排除同时带 .cm-em 的 * 标记，星号下就不会再出现半枚圆点。 */
 .markdown-rendered em,
 .markdown-rendered i,
-.markdown-source-view.mod-cm6 .cm-em {
+.markdown-source-view.mod-cm6.is-live-preview .cm-em:not([class*="cm-formatting"]) {
   font-style: normal;
   -webkit-text-emphasis: none;
   text-emphasis: none;
@@ -2378,6 +2817,12 @@ body.is-mobile {
   background-position: 0 100%;
   background-repeat: repeat-x;
   padding-bottom: 0.7em;
+}
+
+.markdown-source-view.mod-cm6 .cm-em[class*="cm-formatting"],
+.markdown-source-view.mod-cm6:not(.is-live-preview) .cm-em {
+  background-image: none;
+  padding-bottom: 0;
 }
 /* -----------------------------------------------------------------------------
    13 · 分割线的缩进、移动端的直角
@@ -2505,8 +2950,16 @@ body.lp-mobile-hide-topbar.is-mobile .view-header {
 /* 核心把收起的侧栏设成 display:none —— 没有盒子就永远不会有 :hover。
    所以先给它一个"存在的壳"（display:flex + 宽度 0），
    左边靠 ribbon 的 hover 触发，右边靠贴边的一条不可见细条触发。 */
+/* 宽度只有一个真值：Obsidian 在 workspace.json 里记住的 split.size。
+   启用 sidebar-sync 插件后，插件把它写进 body 的内联变量
+   --lp-side-left-width / --lp-side-right-width（左右可以各自不同），
+   拖悬浮侧栏的边界也会写回同一个值。
+   没装插件时退回 Style Settings 里的 --lp-hover-side-width。
+   这样「固定侧栏拖过 → 悬浮侧栏跟随」和「悬浮侧栏拖过 → 固定侧栏记住」
+   走的是同一份数据，主题自己不需要（也没法）另存一份状态。 */
 body:not(.is-mobile) {
-  --lp-hover-side-width: 420px;
+  --lp-hover-side-left: var(--lp-side-left-width, var(--lp-hover-side-width, 320px));
+  --lp-hover-side-right: var(--lp-side-right-width, var(--lp-hover-side-width, 320px));
 }
 
 /* 收起状态的侧栏：宽度固定，只做 transform 平移。
@@ -2519,13 +2972,13 @@ body.lp-hover-sidebar:not(.is-mobile) .workspace > .mod-right-split.is-sidedock-
   top: 0 !important;
   bottom: 0 !important;
   z-index: 40 !important;
-  width: var(--lp-hover-side-width) !important;
   overflow: visible !important;
   transition: transform 0.16s ease;
 }
 
 /* 左侧：贴着 ribbon 的右边，默认整块移到视口外 */
 body.lp-hover-sidebar:not(.is-mobile) .workspace > .mod-left-split.is-sidedock-collapsed {
+  width: var(--lp-hover-side-left) !important;
   inset-inline-start: var(--ribbon-width, 44px) !important;
   inset-inline-end: auto !important;
   transform: translateX(calc(-100% - var(--ribbon-width, 44px)));
@@ -2535,10 +2988,26 @@ body.lp-hover-sidebar:not(.is-mobile) .workspace > .mod-left-split.is-sidedock-c
    父级一旦有 transform，fixed 就会以父级为参照、跟着一起移出屏幕，触发区就没了。
    所以右侧改用 inset 偏移来藏。 */
 body.lp-hover-sidebar:not(.is-mobile) .workspace > .mod-right-split.is-sidedock-collapsed {
+  width: var(--lp-hover-side-right) !important;
   inset-inline-start: auto !important;
-  inset-inline-end: calc(var(--lp-hover-side-width) * -1) !important;
+  inset-inline-end: calc(var(--lp-hover-side-right) * -1) !important;
   transform: none !important;
   transition: inset-inline-end 0.16s ease;
+}
+
+/* 固定展开态：给核心那段 width 0 → size 的展开动画垫一个 min-width 地板。
+   expand() 的动画起点写死是 0（obsidian.asar: addProp("width","0",size)），
+   所以点击「展开侧边栏」按钮时会经历「悬浮全宽 → 0 宽 → 涨开」的突变 ——
+   就是看到的「闪一下」。min-width 把渲染宽度直接托到位、动画消隐，
+   悬浮全宽无缝切到固定全宽。
+   拖核心分隔条调宽不受影响：setSize 写内联 width，只有小于 min-width
+   时才被托住；装了 sidebar-sync 后变量与 split.size 同源，天然一致。 */
+body.lp-hover-sidebar:not(.is-mobile) .workspace > .mod-left-split:not(.is-sidedock-collapsed) {
+  min-width: var(--lp-hover-side-left);
+}
+
+body.lp-hover-sidebar:not(.is-mobile) .workspace > .mod-right-split:not(.is-sidedock-collapsed) {
+  min-width: var(--lp-hover-side-right);
 }
 
 /* 右边缘的隐形触发条（5px）。它在 fixed 元素内部、且父级没有 transform，
@@ -2558,6 +3027,54 @@ body.lp-hover-sidebar:not(.is-mobile) .workspace > .mod-left-split.is-sidedock-c
 }
 
 body.lp-hover-sidebar:not(.is-mobile) .workspace > .mod-right-split.is-sidedock-collapsed:hover {
+  inset-inline-end: 0 !important;
+}
+
+/* 悬浮态下核心那条 resize handle 一被拖就会调 expand()，把侧栏变成固定侧栏，
+   抢在宽度调整之前。所以禁用它的指针事件，交给 sidebar-sync 画的把手接管。
+   没装插件时这些规则只是空转，不影响原有的 hover 行为。 */
+body.lp-hover-sidebar:not(.is-mobile) .workspace > .mod-left-split.is-sidedock-collapsed > .workspace-leaf-resize-handle,
+body.lp-hover-sidebar:not(.is-mobile) .workspace > .mod-right-split.is-sidedock-collapsed > .workspace-leaf-resize-handle {
+  pointer-events: none;
+}
+
+.lp-side-resizer {
+  display: none;
+  position: absolute;
+  inset-block: 0;
+  inline-size: 6px;
+  z-index: 45;
+  cursor: col-resize;
+  background: transparent;
+  touch-action: none;
+}
+
+/* 只在「收起 + 悬浮」这一刻出现，固定侧栏展开时不挡核心自己的分隔条 */
+body.lp-hover-sidebar:not(.is-mobile) .workspace > .mod-left-split.is-sidedock-collapsed > .lp-side-resizer,
+body.lp-hover-sidebar:not(.is-mobile) .workspace > .mod-right-split.is-sidedock-collapsed > .lp-side-resizer {
+  display: block;
+}
+
+.lp-side-resizer:hover,
+.lp-side-resizer.is-dragging {
+  background: color-mix(in srgb, var(--lp-ink-blue) 32%, transparent);
+}
+
+body.lp-hover-sidebar .mod-left-split.is-sidedock-collapsed > .lp-side-resizer-left {
+  inset-inline-end: -3px;
+}
+
+body.lp-hover-sidebar .mod-right-split.is-sidedock-collapsed > .lp-side-resizer-right {
+  inset-inline-start: -3px;
+}
+
+/* 拖过边界时鼠标很容易滑出侧栏，:hover 一丢侧栏就会收起、拖动被打断。
+   插件在拖动期间给 body 挂 lp-side-dragging，这里把它钉住。 */
+body.lp-hover-sidebar.lp-side-dragging:not(.is-mobile) .workspace > .mod-left-split.is-sidedock-collapsed {
+  transform: none !important;
+}
+
+body.lp-hover-sidebar.lp-side-dragging:not(.is-mobile) .workspace > .mod-right-split.is-sidedock-collapsed {
   inset-inline-end: 0 !important;
 }
 /* -----------------------------------------------------------------------------
