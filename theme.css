@@ -46,13 +46,13 @@ settings:
   -
     id: lp-paragraph-space
     title: 阅读模式 · 段落改为段间留白
-    description: 取消首行缩进，改用段与段之间的空行分隔。与下面「实时预览」那项是同一件事的两种视图。
+    description: 取消首行缩进两字，改成像英文书那样在段与段之间留空。默认是中文习惯的「缩进两字」。与下面「实时预览」那项是同一件事，只是各管一个视图。
     type: class-toggle
     default: false
   -
     id: lp-live-flush
-    title: 实时预览 · 段落改为顶格
-    description: 取消首行缩进，段落顶格起排，段间距仍按你设定的行距。与上面「阅读模式」那项是同一件事的两种视图。
+    title: 实时预览 · 段落改为段间留白
+    description: 同上，只作用于编辑器：不再缩进两字，段落顶格起排、靠段间距离分界。与上面「阅读模式」那项是同一件事，只是各管一个视图。
     type: class-toggle
     default: false
   -
