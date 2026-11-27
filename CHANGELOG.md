@@ -7,11 +7,48 @@
 ## 怎么接手
 
 1. 先读 `theme.css` 顶部的 `@settings` 区块（Style Settings 开关）和 `01 色板` / `02 语义变量`，所有颜色都应走 `--lp-*` 变量，浅深色各定义一遍。
-2. 改完跑回归：`node .workbuddy/verify-theme.cjs`（需要本机 Edge/Chrome；可用 `LETTERPRESS_BROWSER` 指定路径）。脚本把 `theme.css` 注入一份模拟 Obsidian DOM 的样张，读取 `getComputedStyle` + `getBoundingClientRect()` 做 **45 项断言**；样张里注入了核心的表格 widget 布局、引用竖线、以及**列表缩进（`--list-indent-editing` / `.cm-formatting-list-*` padding / `.cm-line{padding:0}`）** 规则（故意放在主题之后，逼选择器写得够长），在 probe 里动态模拟**本库真实启用的 CSS 片段与 Style Settings 配置**（v1.0.41），并按核心 r3 算法模拟**列表行内悬挂缩进**（v1.0.43）。**连续六轮的教训：样张里缺了什么真机有的东西，断言就会全绿但白测**——尤其别漏「加载顺序更靠后 / 优先级更高 / 行内样式」这一类干扰；加新功能时先补真机机制，断言尽量量真实渲染位置而不是只读取声明值。v1.0.45 起列表断言改为按上下文分场景：正文带出的一级圆点必须与段首同 x、标题后 / 后续 / 隔空行的必须回到核心左缘、两级必须递进；同时审计「改列表左侧几何的规则只能有一条 `+` 链且只设前缀变量」。不再断言某个具体 px 值，也不再用「所有圆点同一条左缘」。探针有 try/catch 错误上报；注意 probe 是模板字符串，**别在其中写含 `\(` 之类反斜杠的正则**（会被吞掉导致整个探针脚本语法错误）。
+2. 改完跑回归：`node .workbuddy/verify-theme.cjs`（需要本机 Edge/Chrome；可用 `LETTERPRESS_BROWSER` 指定路径）。脚本把 `theme.css` 注入一份模拟 Obsidian DOM 的样张，读取 `getComputedStyle` + `getBoundingClientRect()` 做 **46 项断言**；样张里注入了核心的表格 widget 布局、引用竖线、以及**列表缩进（`--list-indent-editing` / `.cm-formatting-list-*` padding / `.cm-line{padding:0}`）** 规则（故意放在主题之后，逼选择器写得够长），在 probe 里动态模拟**本库真实启用的 CSS 片段与 Style Settings 配置**（v1.0.41），并按核心 r3 算法模拟**列表行内悬挂缩进**（v1.0.43）。**连续六轮的教训：样张里缺了什么真机有的东西，断言就会全绿但白测**——尤其别漏「加载顺序更靠后 / 优先级更高 / 行内样式」这一类干扰；加新功能时先补真机机制，断言尽量量真实渲染位置而不是只读取声明值。v1.0.45 起列表断言改为按上下文分场景：正文带出的一级圆点必须与段首同 x、标题后 / 后续 / 隔空行的必须回到核心左缘、两级必须递进；同时审计「改列表左侧几何的规则只能有一条 `+` 链且只设前缀变量」。不再断言某个具体 px 值，也不再用「所有圆点同一条左缘」。探针有 try/catch 错误上报；注意 probe 是模板字符串，**别在其中写含 `\(` 之类反斜杠的正则**（会被吞掉导致整个探针脚本语法错误）。
 3. 侧栏宽度同步依赖可选插件 `.workbuddy/sidebar-sync/`（源码），本库已装到 `.obsidian/plugins/letterpress-sidebar-sync/`。**主题分发给别人时不会附带它**，CSS 会自动回退到 Style Settings 里的宽度。
 4. 本库真机环境比样张多四类东西，排查「没生效」时先查它们：`.obsidian/snippets/两端对齐.css`（含 `padding-left:1.2em !important`）、`.obsidian/plugins/obsidian-style-settings/data.json`（`lp-paragraph-space: true` 等）、另外三个启用片段、以及**核心写入的列表行内悬挂缩进**（v1.0.43 确认真机 51px 来自 `textIndent=-f / paddingInlineStart=f`）。**核实某个类名或核心行为，一律搜 `D:/obsidian/resources/obsidian.asar`。**
-5. 改动后记得 bump `manifest.json` 的 `version`（当前 **1.0.48**）。
+5. 改动后记得 bump `manifest.json` 的 `version`（当前 **1.0.59**）。
 6. 目视对照仓库根目录的 `Letterpress 样张.md`：引用、标签、链接、列表混排、着重号、脚注、callout、表格居中、纸纹开关各看一遍。无头浏览器测不到 CM6 的软换行折行、真实字体和窗口宽度相关的媒体查询。
+
+---
+
+## v1.0.59 — 2026-11-27
+
+### 桌面端「右上角三个按钮」和「文件标题栏」：从平白一块改成同一张纸
+
+三处表面此前只有纯色、没有纹理，压在布纹纸面上就露出边界：
+
+1. `.view-header`（打开笔记后那条文件标题栏，39px 高）——核心只给纯色，实测该区域像素标准差 **0.00**，就是一条零纹理的白带。
+2. `.titlebar-button-container.mod-right`（右上角「— □ ×」那三个按钮）——核心给它盖了一块 132px 宽、纯色 `--titlebar-background` 的板子，能看见硬边，像贴了个白补丁。
+3. `.workspace-tab-header.is-active`（当前标签页，只改主区）——`--lp-paper` 纯色压在布纹标签栏上，同样是一块平的。
+
+**改法：把「布纹 + 噪点」的组合算成一对变量**，每个"该和纸同一张"的表面只引用一处配方：
+
+```css
+body                { --lp-paper-image: var(--lp-grain), var(--lp-linen); --lp-paper-blend: multiply, normal; }
+body.lp-no-grain    { --lp-paper-image: var(--lp-linen);  --lp-paper-blend: normal; }
+body:not(.lp-linen) { --lp-paper-image: var(--lp-grain);  --lp-paper-blend: multiply; }
+body.lp-no-grain:not(.lp-linen) { --lp-paper-image: none; --lp-paper-blend: normal; }
+
+body:not(.is-mobile) .titlebar,
+body:not(.is-mobile) .workspace-tab-header-container,
+body:not(.is-mobile) .workspace-split.mod-root .workspace-tab-header.is-active,
+body:not(.is-mobile) .view-header {
+  background-color: var(--background-primary);
+  background-image: var(--lp-paper-image);
+  background-blend-mode: var(--lp-paper-blend);
+}
+```
+
+- 窗口按钮那块板子直接放空（`background-color: transparent !important`），让底下标签栏的纸纹透出来——`.titlebar` 本身在隐藏边框模式下由核心设为 transparent 且浮在标签栏之上，铺底会盖住标签，所以不能动它。
+- 「界面 · 布纹」（`lp-linen-ui`）的列表里**移走 `.workspace-tab-header-container`**：标签栏属于纸面，跟着「纸面 · 布纹」走；不然噪点一开，标签栏只剩布纹、又会比纸面亮一档（旧规则就是这个坑，这次一并堵上）。开关说明也同步改了。
+- 侧栏那几个图标标签的选中态仍靠薄薄一层 hover 色块，不铺纸——所以 `.is-active` 那条限定 `.workspace-split.mod-root`。
+- 顺手：Quiet Outline 的搜索框是 naive-ui 的纯白控件（`#fff`）+ 冷灰边框（`#e0e0e6`），改成纸底 + 布纹 + 发丝线 + 直角。
+
+实测四种开关组合下，标签栏 / 文件头 / 当前标签页 / 搜索框的 `background-image` 与 `cm-scroller` **完全一致**（svg+png / png / svg / none 四种都对上），不会再出现"某一层比纸亮一档"。回归 46/46 PASS。
 
 ---
 
