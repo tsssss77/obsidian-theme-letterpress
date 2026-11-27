@@ -28,79 +28,79 @@ settings:
     level: 2
   -
     id: lp-page-width
-    title: 行宽
-    description: 正文每行大约放多少汉字。
+    title: 行宽（每行字数）
+    description: 正文每行大约排多少汉字。只改正文宽度，不动字号。
     type: class-select
     allowEmpty: false
     default: lp-width-standard
     options:
       - label: 窄 · 约 30 字
         value: lp-width-narrow
-        description: 一行 30 字上下
+        description: 每行 30 字上下
       - label: 宽 · 约 42 字
         value: lp-width-wide
-        description: 一行 42 字上下
+        description: 每行 42 字上下
       - label: 标准 · 约 34 字
         value: lp-width-standard
-        description: 一行 34 字上下（默认）
+        description: 每行 34 字上下（默认）
   -
     id: lp-paragraph-space
-    title: 段落改为段间留白（阅读模式）
-    description: 仅阅读模式生效：取消段首缩进，改用段间距分隔。实时预览的同一件事用下面的「实时预览改为顶格」。
+    title: 阅读模式 · 段落改为段间留白
+    description: 取消首行缩进，改用段与段之间的空行分隔。与下面「实时预览」那项是同一件事的两种视图。
     type: class-toggle
     default: false
   -
     id: lp-live-flush
-    title: 实时预览改为顶格（取消首行缩进）
-    description: 打开后，编辑 / 实时预览里的正文段落不再缩进两字，改为顶格起排。只影响实时预览；阅读模式用上面那项。
+    title: 实时预览 · 段落改为顶格
+    description: 取消首行缩进，段落顶格起排，段间距仍按你设定的行距。与上面「阅读模式」那项是同一件事的两种视图。
     type: class-toggle
     default: false
   -
     id: lp-no-list-indent
-    title: 关闭「正文带出的列表」右移
-    description: 默认紧接正文段落的一级列表会整块右移，让圆点对齐段首两字；打开这一项后它也贴左缘。标题后、空行后的清单本来就不缩进，不受影响。
+    title: 列表 · 紧跟正文的清单不右移
+    description: 默认紧跟正文段落的清单会整块右移，让圆点对齐段首两字；打开后它也贴左缘。标题后、空行后的清单本来就不缩进，不受影响。
     type: class-toggle
     default: false
   -
     id: lp-hide-indent-guide
-    title: 隐藏缩进参考线（大纲线）
-    description: 关掉列表左侧那条竖向细线，缩进本身不变。实时预览与阅读模式都生效。
+    title: 列表 · 隐藏缩进参考线
+    description: 关掉清单左侧那条竖向细线，缩进本身不变。实时预览与阅读模式都生效。
     type: class-toggle
     default: false
   -
     id: lp-table-full-width
-    title: 表格铺满版心（取消居中）
-    description: 默认表格按内容宽度收缩、整块居中；打开后恢复拉满整行、左缘对齐。列很多或需要横向滚动的宽表更适合这一档。
+    title: 表格 · 改为左对齐
+    description: 默认表格按内容宽度收缩、整块居中；打开后贴着正文左缘。宽度不变，不会拉满整行。
     type: class-toggle
     default: false
   -
     id: lp-table-center-text
-    title: 表格文字居中
-    description: 单元格内容居中对齐（默认表头与正文都左对齐）。想要的是「文字居中」而不是「整块表格居中」时用这一项，两项可同时生效。
+    title: 表格 · 单元格文字居中
+    description: 表头与单元格内容居中；默认两者都左对齐。可与上面的「改为左对齐」同时使用。
     type: class-toggle
     default: false
   -
     id: lp-no-margin
-    title: 隐藏左侧版心线
-    description: 阅读视图里正文左侧那条竖线。
+    title: 版心线 · 隐藏左侧竖线
+    description: 阅读模式里正文左侧那条竖线。
     type: class-toggle
     default: false
   -
     id: lp-linen
-    title: 布纹（正文）
-    description: 阅读视图和编辑器下面铺一层亚麻布纹，像印在布纹纸上。
+    title: 纸面 · 布纹
+    description: 阅读模式与编辑器的纸面上铺一层亚麻布纹，像印在布纹纸上。
     type: class-toggle
     default: true
   -
     id: lp-linen-ui
-    title: 布纹（界面）
+    title: 界面 · 布纹
     description: 侧栏、顶栏、菜单、弹窗也铺同一张布纹。默认关，因为菜单上会比较显眼。
     type: class-toggle
     default: false
   -
     id: lp-no-grain
-    title: 关闭纸纹
-    description: 正文页那层很淡的噪点。
+    title: 纸面 · 关闭噪点
+    description: 正文纸面上那层极淡的噪点。与布纹是两层，互不影响。
     type: class-toggle
     default: false
   -
@@ -117,33 +117,33 @@ settings:
     default: 15
   -
     id: lp-flat
-    title: 全直角
+    title: 界面 · 全部直角
     description: 把界面上仅剩的几个小圆角也削平。
     type: class-toggle
     default: false
   -
     id: lp-hover-sidebar
-    title: 鼠标碰到边缘时展开侧栏
-    description: 侧栏收起时，鼠标移到左侧图标带或屏幕右边缘就临时展开，移开自动收起。
+    title: 侧栏 · 鼠标碰到边缘时临时展开
+    description: 侧栏收起时，鼠标移到左侧图标带或屏幕右边缘就滑出，移开自动收起。
     type: class-toggle
     default: true
   -
     id: lp-hover-side-width
-    title: 悬浮侧栏宽度（回退值）
-    description: 未启用 sidebar-sync 插件时用的宽度。启用插件后，这里会被 Obsidian 记住的固定侧栏宽度自动覆盖，并且拖悬浮侧栏的边界会双向写回。
+    title: 侧栏 · 悬浮宽度
+    description: 没装「侧栏宽度同步」插件时的宽度；装了插件会自动跟随固定侧栏的宽度，这一项就不起作用了。
     type: variable-number
     format: px
     default: 320
   -
     id: lp-hide-mobile-read
-    title: 移动端隐藏「阅读视图」按钮
-    description: 右上角那个书本图标。默认隐藏，需要时在「更多选项」里仍可切换。
+    title: 移动端 · 隐藏阅读视图按钮
+    description: 右上角那个书本图标。仍可从「更多选项」里切换阅读模式。
     type: class-toggle
     default: true
   -
     id: lp-mobile-hide-topbar
-    title: 移动端隐藏整个顶栏
-    description: 阅读时最清爽的形态，回到顶部靠滑动即可。
+    title: 移动端 · 隐藏整个顶栏
+    description: 只留正文，回到顶部靠滑动即可。
     type: class-toggle
     default: false
 */
@@ -1013,10 +1013,11 @@ body.lp-paragraph-space .markdown-rendered p:not(li > p) + ol {
   margin-inline: 0;
 }
 
-/* 回退档：表格铺满版心、左缘对齐（Style Settings: lp-table-full-width） */
+/* 左对齐档（Style Settings: lp-table-full-width，v1.0.50 起语义就是「左对齐」）：
+   只把居中改成贴左缘，**不改宽度**。此前这里写了 width:100%，阅读模式会把窄表
+   拉满整行，而实时预览那条只改 margin —— 两个视图行为不一致，用户实测到的就是
+   「并没有铺满」。现在两边统一。 */
 body.lp-table-full-width .markdown-rendered table {
-  width: 100%;
-  max-width: none;
   margin-inline: 0;
 }
 

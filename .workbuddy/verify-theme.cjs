@@ -366,9 +366,11 @@ out.hideGuide = [getComputedStyle(document.body).getPropertyValue("--indentation
   getComputedStyle(document.body).getPropertyValue("--indentation-guide-color").trim()];
 document.body.classList.remove("lp-hide-indent-guide");
 
-// 回退档 lp-table-full-width：阅读表与实时预览 wrapper 都应取消居中
+// 左对齐档 lp-table-full-width（v1.0.50 改名）：两种视图都只取消居中，宽度不变。
+// 原来阅读模式那条会 width:100% 拉满，和实时预览（只改 margin）行为不一致，已统一。
+out.tableDefaultWidth = s("r-table").width;
 document.body.classList.add("lp-table-full-width");
-out.tableFull = [s("r-table").marginInlineStart, s("r-table").maxWidth, s("r-table").width, s("lp-wrapper").marginInlineStart];
+out.tableFull = [s("r-table").marginInlineStart, s("r-table").width, s("lp-wrapper").marginInlineStart];
 document.body.classList.remove("lp-table-full-width");
 
 // 可选档 lp-table-center-text：两种视图的 th / td 都居中
@@ -500,7 +502,7 @@ const html = [
     "阅读模式表格整块居中": parseFloat(out.tableDefault[0]) > 0 && out.tableDefault[0] === out.tableDefault[1] && out.tableDefault[2] === "100%",
     "Dataview 数据表格不被居中": out.tableDataview[0] === "0px" && out.tableDataview[1] === "none",
     "实时预览表格居中且不碰外层容器": parseFloat(out.tableWidget[0]) > 0 && parseFloat(out.tableWidget[1]) <= 0,
-    "铺满档取消居中并拉满宽度": out.tableFull[0] === "0px" && out.tableFull[1] === "none" && parseFloat(out.tableFull[2]) > parseFloat(out.tableDefault[3]) && out.tableFull[3] === "0px",
+    "左对齐档只取消居中、不改宽度": out.tableFull[0] === "0px" && out.tableFull[2] === "0px" && out.tableFull[1] === out.tableDefaultWidth,
     "文字居中档覆盖两种视图": out.tableTextDefault[0] === "start" && out.tableTextCentered.every(v => v === "center"),
     "表格单元格不空两格": out.tableCell === "0px",
   };
