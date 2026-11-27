@@ -15,6 +15,62 @@
 
 ---
 
+## v1.0.51 — 2026-11-27
+
+移动端专项（真机：安卓 16 / Obsidian 1.15.1）。四个问题里三个是真 bug，一个是误解。
+
+### 一、顶上那条「彩色工具栏」= 当前段高亮
+
+用户以为是一条工具栏。实际是实时预览的 `.cm-line.cm-active`：LP 里一个段落就是
+一整条 `.cm-line`，核心给它铺了 3% 黑，于是纸上出现一条整段长的半透明色带。
+移动端去掉：
+
+```css
+body.is-mobile .cm-line.cm-active { background-color: transparent !important; }
+```
+
+### 二、侧栏比正文「白」一档：被不透明容器盖住了布纹
+
+抽屉底色（`.workspace-drawer-inner`）是有布纹的，但下面几层各自铺了纯色，
+把纹路盖住了。真机枚举出的实际盖层：
+
+| 元素 | 背景 |
+| --- | --- |
+| `.workspace-drawer-active-tab-container` | `rgb(251,251,248)` ← 主要元凶，整片文件树 |
+| `.workspace-drawer-tab-options-list` | `rgb(248,248,244)` |
+| `.workspace-drawer-tab-options .workspace-tab-header-inner` | `rgb(248,248,244)` |
+
+全部改透明，由抽屉那一层统一铺布纹；同时给 `.mobile-navbar` 也补上布纹。
+
+### 三、设置齿轮：从「浮在行上」改成「并排的一格」
+
+之前齿轮是重叠在「文件列表」行右端的。现在：
+
+```css
+body.is-mobile .workspace-drawer-tab-options { margin-inline-end: 44px; width: calc(100% - 44px) !important; }
+body.is-mobile .workspace-drawer .workspace-drawer-header > .clickable-icon.workspace-drawer-header-icon { margin: -2.9rem 0 0 auto; border-inline-start: 1px solid var(--lp-rule); }
+```
+
+实测：行 0–316、齿轮 316–360，中间一根发丝线，和用户画的分栏一致。
+**注意特异性**：14 区那条用了 `.clickable-icon.workspace-drawer-header-icon`（5 个类），
+所以这里也必须写两个类，否则压不住（第一次改就栽在这）。
+
+### 四、按钮的白色底片
+
+核心给带 `mod-raised` 的控件加了「纸色 65% + 投影」，铺在布纹纸上就是一块发白的贴片。
+统一拍平（hover 反馈仍交给核心）：
+
+```css
+body .mod-raised:not(:hover) { background-color: transparent !important; box-shadow: none !important; }
+body .titlebar-button { background-color: transparent; }
+```
+
+### 五、回归
+
+`node .workbuddy/verify-theme.cjs` → **46/46 PASS**（本轮未改断言）。
+
+---
+
 ## v1.0.50 — 2026-11-27
 
 ### 一、设置项命名与描述统一（用户要求）

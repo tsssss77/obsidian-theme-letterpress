@@ -3107,6 +3107,76 @@ body.lp-linen-ui.is-mobile .mobile-navbar {
   background-repeat: repeat;
 }
 /* -----------------------------------------------------------------------------
+   18 · 移动端：抽屉一张纸、设置键自成格
+   -------------------------------------------------------------------------- */
+
+/* ① 抽屉里各层都曾是纯色/白色面板，盖住了 .workspace-drawer-inner 上的布纹，
+      于是「上面（库名+统计）有纹、下面（文件树）泛白」。全部改成透传，
+      由抽屉底色那一层统一铺布纹，整屏才是一张纸。 */
+/* 真机枚举出来的实际盖层：.workspace-drawer-active-tab-container 是那块
+   RGB(251,251,248) 的不透明底，正好盖住文件树整片；下面几层同样铺了纯色。
+   连同底部两个格子（tab-options-list / tab-header-inner，248,248,244）一起透传。 */
+body.is-mobile .workspace-drawer .workspace-drawer-active-tab-container,
+body.is-mobile .workspace-drawer .workspace-leaf-content,
+body.is-mobile .workspace-drawer .workspace-tabs,
+body.is-mobile .workspace-drawer .workspace-tab-container,
+body.is-mobile .workspace-drawer .workspace-sidedock-vault-profile,
+body.is-mobile .workspace-drawer .nav-files-container,
+body.is-mobile .workspace-drawer .workspace-drawer-tab-options-list,
+body.is-mobile .workspace-drawer .workspace-drawer-tab-options .workspace-tab-header-inner {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* ② 抽屉与底部导航栏都铺同一张布纹（只由 lp-linen 控制，与界面开关无关） */
+body.lp-linen.is-mobile .workspace-drawer-inner,
+body.lp-linen.is-mobile .mobile-navbar {
+  background-image: var(--lp-grain), var(--lp-linen);
+  background-blend-mode: multiply, normal;
+  background-repeat: repeat, repeat;
+}
+
+/* ③ 设置齿轮改成「单独的一格」：把「文件列表」那一行让出 44px，
+      齿轮贴在右边缘、左侧加一根发丝线，看起来是并排的两个格子。 */
+body.is-mobile .workspace-drawer-tab-options {
+  margin-inline-end: 44px;
+  width: calc(100% - 44px) !important;
+}
+
+/* 齿轮同时带 .clickable-icon 和 .workspace-drawer-header-icon，
+   14 区那条用了「.clickable-icon.workspace-drawer-header-icon」两个类（(0,5,1)），
+   这里必须写到同样长才压得住 */
+body.is-mobile .workspace-drawer .workspace-drawer-header > .clickable-icon.workspace-drawer-header-icon,
+body.is-mobile .workspace-drawer .workspace-drawer-header > .workspace-drawer-header-icon.workspace-drawer-header-icon {
+  margin: -2.9rem 0 0 auto;
+  border-inline-start: 1px solid var(--lp-rule);
+}
+
+/* -----------------------------------------------------------------------------
+   19 · 移动端：去掉「当前段落」色带，按钮不再有白色底片
+   -------------------------------------------------------------------------- */
+
+/* ① 那条被当成"彩色工具栏"的东西，其实是实时预览的当前段高亮：
+      LP 里一个段落 = 一整条 .cm-line，核心给它铺 3% 黑 → 纸上一条整段长的色带。
+      移动端直接去掉（光标本身已经能指示位置）。 */
+body.is-mobile .cm-line.cm-active {
+  background-color: transparent !important;
+}
+
+/* ② 所有带 mod-raised 的"浮起"控件（顶栏按钮组、抽屉齿轮、导航栏……）
+      在核心是「纸色 65% + 投影」，铺在布纹纸上就是一块发白的贴片。
+      一律拍平：透明、无影；hover/active 仍由核心给反馈。 */
+body .mod-raised:not(:hover) {
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* ③ 桌面窗口按钮（最小化/最大化/关闭）同样去掉底片 */
+body .titlebar-button {
+  background-color: transparent;
+}
+
+/* -----------------------------------------------------------------------------
    结语：这套主题没有第三种颜色。
    蓝黑负责「去哪里」，朱红负责「注意这里」，其余全是纸和墨。
    -------------------------------------------------------------------------- */
