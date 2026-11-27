@@ -15,6 +15,49 @@
 
 ---
 
+## v1.0.53 — 2026-11-27
+
+### 一、移动端文件头不再是一整条纸带（真正的「一条」）
+
+用户上一轮说的"彩色一条"其实有两层：
+
+1. **整条 `.view-header`**：核心把它固定在顶部（y≈40、高 45），正文从下面滚过。
+   我们之前给顶栏铺了布纹/纸色 → 整条压掉一行字（截图中那行只剩半截）。
+   现在移动端整条置空，只让按钮自己占位：
+
+```css
+body.is-mobile .view-header,
+body.is-mobile .view-actions,
+body.is-mobile .view-actions > * {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  backdrop-filter: none !important;
+}
+```
+
+2. **按钮的白底片**：`.view-actions.mod-raised` 的纸色渐变（见 1.0.52 的 `mod-raised` 处理），
+   这轮把它连同 `.view-header` 上的 `lp-linen-ui` 布纹一起清掉——界面布纹列表里
+   已把 `.view-header` 移出（它压在正文上，铺纹就是遮字）。
+
+### 二、属性区那张白卡片
+
+移动端 `.metadata-container .metadata-content` 被核心包成 `rgb(248,248,244)` + **24px 圆角**
+的卡片，在布纹纸上是一块突兀的白块。去掉底色与圆角：
+
+```css
+body .metadata-container .metadata-content { background-color: transparent !important; border-radius: 0 !important; box-shadow: none !important; }
+```
+
+### 三、顺带确认
+
+上一轮删掉的「当前段高亮」（`.cm-line.cm-active`）用户确认可以不留，继续保持透明。
+
+回归 46/46 PASS。
+
+---
+
 ## v1.0.52 — 2026-11-27
 
 ### 一、齿轮再往左下挪一点

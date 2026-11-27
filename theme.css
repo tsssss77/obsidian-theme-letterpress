@@ -3094,8 +3094,7 @@ body.lp-linen-ui .suggestion-container,
 body.lp-linen-ui .popover,
 body.lp-linen-ui .status-bar,
 body.lp-linen-ui .titlebar,
-body.lp-linen-ui .sidebar-toggle-button,
-body.lp-linen-ui .view-header {
+body.lp-linen-ui .sidebar-toggle-button {
   background-image: var(--lp-linen);
   background-repeat: repeat;
 }
@@ -3184,6 +3183,35 @@ body .mod-raised:active {
 /* ③ 桌面窗口按钮（最小化/最大化/关闭）同样去掉底片 */
 body .titlebar-button {
   background-color: transparent;
+}
+
+/* -----------------------------------------------------------------------------
+   20 · 移动端：文件头不再是一整条纸带
+   -------------------------------------------------------------------------- */
+
+/* 核心把 .view-header 固定在顶部（y≈40，高 45），正文从它下面滚过。
+   只要这条给底色，就会整行压掉一段字——用户要的是"只挡住按钮所在的位置"。
+   所以移动端把它整条置空：图标直接落在纸面上，正文从图标之间透出来。 */
+body.is-mobile .view-header,
+body.is-mobile .view-actions,
+body.is-mobile .view-actions > * {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  backdrop-filter: none !important;
+}
+
+body.is-mobile .view-header {
+  border-bottom: none;
+}
+
+/* 移动端的属性区被核心包成一张 24px 圆角的白卡片（248,248,244），
+   在布纹纸上就是一块突兀的白块。去底、去角，只留发丝分隔线。 */
+body .metadata-container .metadata-content {
+  background-color: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
 }
 
 /* -----------------------------------------------------------------------------
