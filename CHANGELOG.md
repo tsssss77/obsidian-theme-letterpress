@@ -15,6 +15,42 @@
 
 ---
 
+## v1.0.54 — 2026-11-27
+
+### 一、折叠箭头贴到文字右边
+
+核心把 `.workspace-tab-header-inner` 设成 `justify-content: center`、标题撑满整行，
+箭头就被顶到行尾。改成左对齐 + 标题收回内容宽度：
+
+```css
+body.is-mobile .workspace-drawer-tab-options .workspace-tab-header-inner { justify-content: flex-start; }
+body.is-mobile .workspace-drawer-tab-options .workspace-tab-header-inner-title {
+  flex: 0 0 auto; width: auto; max-width: 72%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+body.is-mobile .workspace-drawer-tab-options .workspace-tab-header-inner-chevron {
+  margin-inline-start: 0.35em; margin-inline-end: auto;
+}
+```
+
+实测：标题 52–152、箭头 165–183（原来在 275–293 的行尾）。
+
+### 二、展开的面板选择菜单变透明（1.0.51 的连带伤害）
+
+1.0.51 为了"抽屉一张纸"把 `.workspace-drawer-tab-options-list` 也设成了透明——
+它既是折叠时的一行，也是**展开后的弹层**（文件列表 / 搜索 / 标签 / 添加笔记属性）。
+弹层透明就透出下面的正文。现在只把「行内层」保持透明，弹层回到底色 + 布纹：
+
+```css
+body.is-mobile .workspace-drawer .workspace-drawer-tab-options-list { background-color: var(--background-primary) !important; }
+body.lp-linen.is-mobile .workspace-drawer .workspace-drawer-tab-options-list {
+  background-image: var(--lp-grain), var(--lp-linen) !important; background-blend-mode: multiply, normal;
+}
+```
+
+回归 46/46 PASS。
+
+---
+
 ## v1.0.53 — 2026-11-27
 
 ### 一、移动端文件头不再是一整条纸带（真正的「一条」）

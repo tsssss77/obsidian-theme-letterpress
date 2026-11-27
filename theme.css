@@ -3121,7 +3121,6 @@ body.is-mobile .workspace-drawer .workspace-tabs,
 body.is-mobile .workspace-drawer .workspace-tab-container,
 body.is-mobile .workspace-drawer .workspace-sidedock-vault-profile,
 body.is-mobile .workspace-drawer .nav-files-container,
-body.is-mobile .workspace-drawer .workspace-drawer-tab-options-list,
 body.is-mobile .workspace-drawer .workspace-drawer-tab-options .workspace-tab-header-inner {
   background-color: transparent !important;
   background-image: none !important;
@@ -3137,6 +3136,38 @@ body.lp-linen.is-mobile .mobile-navbar {
 
 /* ③ 设置齿轮改成「单独的一格」：把「文件列表」那一行让出 44px，
       齿轮贴在右边缘、左侧加一根发丝线，看起来是并排的两个格子。 */
+/* 展开后的「文件列表 / 搜索 / 标签 / 添加笔记属性」是一张弹层，
+   必须有底色——1.0.51 把它一起透明了，弹层就透出下面的正文。 */
+body.is-mobile .workspace-drawer .workspace-drawer-tab-options-list {
+  background-color: var(--background-primary) !important;
+}
+
+body.lp-linen.is-mobile .workspace-drawer .workspace-drawer-tab-options-list {
+  background-image: var(--lp-grain), var(--lp-linen) !important;
+  background-blend-mode: multiply, normal;
+  background-repeat: repeat, repeat;
+}
+
+/* 折叠箭头贴到文字右边：核心把标题撑满整行把箭头顶到最右，
+   这里把标题收回内容宽度，箭头紧跟其后，剩下的空间吃掉。 */
+body.is-mobile .workspace-drawer-tab-options .workspace-tab-header-inner {
+  justify-content: flex-start;
+}
+
+body.is-mobile .workspace-drawer-tab-options .workspace-tab-header-inner-title {
+  flex: 0 0 auto;
+  width: auto;
+  max-width: 72%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body.is-mobile .workspace-drawer-tab-options .workspace-tab-header-inner-chevron {
+  margin-inline-start: 0.35em;
+  margin-inline-end: auto;
+}
+
 body.is-mobile .workspace-drawer-tab-options {
   margin-inline-end: 47px;
   width: calc(100% - 47px) !important;
