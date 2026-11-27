@@ -116,12 +116,6 @@ settings:
     format: px
     default: 15
   -
-    id: lp-flat
-    title: 界面 · 全部直角
-    description: 把界面上仅剩的几个小圆角也削平。
-    type: class-toggle
-    default: false
-  -
     id: lp-hover-sidebar
     title: 侧栏 · 鼠标碰到边缘时临时展开
     description: 侧栏收起时，鼠标移到左侧图标带或屏幕右边缘就滑出，移开自动收起。
@@ -2222,17 +2216,6 @@ body.lp-no-margin .markdown-reading-view .markdown-preview-sizer::before {
   display: none;
 }
 
-body.lp-flat {
-  --radius-s: 0px;
-  --radius-m: 0px;
-  --radius-l: 0px;
-  --radius-xl: 0px;
-  --tab-radius: 0px;
-  --checkbox-radius: 0px;
-  --code-radius: 0px;
-  --tag-radius: 0px;
-  --nav-item-radius: 0px;
-}
 
 /* -----------------------------------------------------------------------------
    08 · 打印
@@ -3243,6 +3226,115 @@ body .metadata-container .metadata-content {
   background-color: transparent !important;
   border-radius: 0 !important;
   box-shadow: none !important;
+}
+
+/* -----------------------------------------------------------------------------
+   21 · 设置界面（移动端为主）：把核心的卡片与胶囊改回纸与直角
+   -------------------------------------------------------------------------- */
+
+/* 设置页本身是一整张纸：底色/布纹跟正文一致，而不是浮在灰色面板上 */
+body.is-mobile .modal.mod-settings,
+body.is-mobile .modal.mod-settings .vertical-tab-header,
+body.is-mobile .modal.mod-settings .vertical-tab-content {
+  background-color: var(--background-primary) !important;
+}
+
+body.lp-linen.is-mobile .modal.mod-settings {
+  background-image: var(--lp-grain), var(--lp-linen) !important;
+  background-blend-mode: multiply, normal;
+  background-repeat: repeat, repeat;
+}
+
+/* 核心把每组设置包成 30px 圆角的白卡片。改成"直接排在纸上"：
+   去底色、去圆角，只留行间那根发丝线。 */
+body.is-mobile .modal.mod-settings .vertical-tab-header-group-items {
+  background-color: transparent !important;
+  border-radius: 0 !important;
+}
+
+/* 搜索框：44px 胶囊 + 独立底色 → 直角描边框 */
+body.is-mobile .modal.mod-settings .search-input-container,
+body.is-mobile .modal.mod-settings .search-input-container input {
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+body.is-mobile .modal.mod-settings .search-input-container {
+  border: 1px solid var(--lp-rule);
+}
+
+/* 顶部「设置」标题与关闭按钮之间那点空白也收一收 */
+body.is-mobile .modal.mod-settings .modal-header {
+  border-bottom: 1px solid var(--lp-rule);
+}
+
+/* 关闭按钮：核心会在这两颗按钮上渲染一块纯白底（截图中最扎眼的白方块），
+   background / background-image / box-shadow / mix-blend-mode 都盖不掉，
+   只能填成与头部同一层纸色（--background-secondary），边界才会消失。 */
+body.is-mobile .modal.mod-settings .modal-header-button,
+body.is-mobile .modal.mod-settings .modal-header-button:hover,
+body.is-mobile .modal.mod-settings .modal-header-button:active,
+body.is-mobile .modal.mod-settings .modal-setting-back-button,
+body.is-mobile .modal.mod-settings .modal-setting-back-button:hover,
+body.is-mobile .modal.mod-settings .modal-setting-back-button:active {
+  background: var(--background-secondary) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+/* —— 设置子页面（外观/界面/编辑器……）——
+   核心把它们做成一张 30px 圆角的白卡，每行再切一块圆角；
+   下拉框是 44px 胶囊、按钮是带底色的小块。全部回到直角 + 发丝线。 */
+body .modal.mod-settings .setting-items {
+  background-color: transparent !important;
+  border-radius: 0 !important;
+}
+
+body .modal.mod-settings .setting-item,
+body .modal.mod-settings .setting-item-heading {
+  border-radius: 0 !important;
+}
+
+body .modal.mod-settings .dropdown,
+body .modal.mod-settings select.dropdown,
+body .modal.mod-settings button,
+body .modal.mod-settings input[type='text'],
+body .modal.mod-settings input[type='search'],
+body .modal.mod-settings input[type='number'],
+body .modal.mod-settings textarea {
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+body .modal.mod-settings .dropdown,
+body .modal.mod-settings button {
+  border: 1px solid var(--lp-rule);
+}
+
+body .modal.mod-settings .checkbox-container {
+  border-radius: 0 !important;
+}
+
+body .modal.mod-settings .checkbox-container::after {
+  border-radius: 0 !important;
+}
+
+body .modal.mod-settings .slider::-webkit-slider-thumb {
+  border-radius: 0 !important;
+}
+
+body .modal.mod-settings .slider::-moz-range-thumb {
+  border-radius: 0 !important;
+}
+
+/* 主题色那颗圆形色块（input[type=color] 的 swatch 伪元素） */
+body .modal.mod-settings input[type='color'],
+body .modal.mod-settings .color-input-wrapper,
+body .modal.mod-settings input[type='color']::-webkit-color-swatch-wrapper,
+body .modal.mod-settings input[type='color']::-webkit-color-swatch {
+  border-radius: 0 !important;
 }
 
 /* -----------------------------------------------------------------------------

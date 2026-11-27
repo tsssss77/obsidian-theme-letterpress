@@ -15,6 +15,56 @@
 
 ---
 
+## v1.0.55 — 2026-11-27
+
+### 一、设置界面（移动端）改回纸与直角
+
+核心 1.15 的移动端设置页是"卡片布局"：每组设置一张 30px 圆角的白卡、下拉框是 44px 胶囊、
+主题色是圆点、搜索框是胶囊。真机量到的实际元素：
+
+| 元素 | 核心给的 |
+| --- | --- |
+| `.vertical-tab-header-group-items`（首页每组） | `border-radius: 30px` + `rgb(251,251,248)` |
+| `.setting-items`（子页面每组） | `border-radius: 30px` + 白底 |
+| `.setting-item` | 首尾 30px 圆角切片 |
+| `.dropdown` | `44px` 胶囊 + 独立底色 |
+| `input[type=color]` 的 swatch | 圆形 |
+| `.search-input-container` | `44px` 胶囊 |
+
+全部拍平：
+
+```css
+body.is-mobile .modal.mod-settings .vertical-tab-header-group-items,
+body .modal.mod-settings .setting-items { background-color: transparent !important; border-radius: 0 !important; }
+body .modal.mod-settings .setting-item { border-radius: 0 !important; }
+body .modal.mod-settings .dropdown,
+body .modal.mod-settings button { border-radius: 0 !important; border: 1px solid var(--lp-rule); background: transparent !important; }
+body .modal.mod-settings .checkbox-container,
+body .modal.mod-settings .checkbox-container::after { border-radius: 0 !important; }
+body .modal.mod-settings input[type='color']::-webkit-color-swatch { border-radius: 0 !important; }
+```
+
+页面底色统一成 `--background-primary`（子页面原来是 `--background-secondary`），
+并让设置页也用同一张布纹。
+
+### 二、头部「返回 / 关闭」两颗按钮的白方块
+
+这两颗按钮内部有一块**纯白（255,255,255）**，`background` / `background-image` /
+`box-shadow` / `mix-blend-mode: darken` 都盖不掉（`getComputedStyle` 里是 transparent，
+`elementFromPoint` 命中的也是它自己）。最后只能用同色覆盖：填成头部那层纸色
+`--background-secondary`，视觉上边界消失。经验记进 MEMORY.md。
+
+### 三、删除「界面 · 全部直角」开关（`lp-flat`）
+
+**它几乎是个假开关**：只归零了 `--radius-s/m/l/xl`、`--tab-radius` 等几个变量，
+而设置界面/菜单那些大圆角是核心写死的 30px/44px，不读这些变量 —— 所以开关前后没区别，
+用户也确实找不到变化。现在设置界面（以及此前的移动端 UI）已经默认直角，这个开关没有存在意义，
+连同一个 CSS 块一起删除。若以后需要"柔和圆角"，应做成独立的 `--lp-radius-*` 体系而不是改核心变量。
+
+回归 46/46 PASS。
+
+---
+
 ## v1.0.54 — 2026-11-27
 
 ### 一、折叠箭头贴到文字右边
