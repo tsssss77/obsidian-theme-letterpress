@@ -3356,6 +3356,22 @@ body .modal.mod-settings input[type='color']::-webkit-color-swatch {
 }
 
 /* -----------------------------------------------------------------------------
+   22 · 文件树上那排按钮的渐隐层
+   -------------------------------------------------------------------------- */
+
+/* 核心在「文件列表」按钮行后面铺了一块 120px 高的渐隐层：
+   linear-gradient(to top, rgb(251,251,248) 30%, transparent)
+   —— 纯色、没有布纹，压在布纹纸上就是一条发白的带子。
+   换成同一张布纹 + mask 淡出：纹理跟着纸走，内容照样在底下淡掉。 */
+body.is-mobile .workspace-drawer .nav-buttons-container::after {
+  background-image: var(--lp-linen) !important;
+  background-color: transparent !important;
+  background-size: auto !important;
+  -webkit-mask-image: linear-gradient(to top, #000 0 30%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 0 30%, transparent 100%);
+}
+
+/* -----------------------------------------------------------------------------
    结语：这套主题没有第三种颜色。
    蓝黑负责「去哪里」，朱红负责「注意这里」，其余全是纸和墨。
    -------------------------------------------------------------------------- */

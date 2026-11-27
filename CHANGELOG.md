@@ -15,6 +15,39 @@
 
 ---
 
+## v1.0.58 — 2026-11-27
+
+### 文件树按钮行后面那条发白的渐隐带
+
+核心在「文件列表」上面那排按钮后面铺了一块 120px 高的渐隐层：
+
+```css
+.nav-buttons-container::after {
+  content: "";
+  position: absolute; top: -64px; height: 120px;
+  background: linear-gradient(to top, rgb(251,251,248) 30%, transparent);
+}
+```
+
+它的作用本是让滚到按钮后面的文件名淡出。但它是**纯色、不带布纹**——压在布纹纸上就成了一条发白的带子。
+
+改成「同一张布纹 + mask 淡出」：
+
+```css
+body.is-mobile .workspace-drawer .nav-buttons-container::after {
+  background-image: var(--lp-linen) !important;
+  background-color: transparent !important;
+  -webkit-mask-image: linear-gradient(to top, #000 0 30%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 0 30%, transparent 100%);
+}
+```
+
+纹理跟着纸走，内容照样在底下淡掉。
+
+回归 46/46 PASS。
+
+---
+
 ## v1.0.57 — 2026-11-27
 
 设置界面的滑杆滑块原来是白色圆点（核心默认），在纸面上是两粒白斑。
