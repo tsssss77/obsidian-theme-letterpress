@@ -15,6 +15,31 @@
 
 ---
 
+## v1.0.52 — 2026-11-27
+
+### 一、齿轮再往左下挪一点
+
+- 水平：整格左移 3px（`margin-inline-end: 3px`），右侧留 3px 内缩，行宽同步改为 `calc(100% - 47px)`；
+- 垂直：`margin-block-start: calc(-2.9rem + 2px)`，齿轮中心与「文件列表」行中心对齐（此前高 2px）。
+
+实测：行 0–313、齿轮 313–357，两者中心 y 都是 754。
+
+### 二、齿轮那个白框的真凶不是 `background-color`
+
+`mod-raised` 的白底其实是 **`background-image: linear-gradient(...)`**，只清
+`background-color` 清不掉。更阴的是：第一版我为了保住 hover 反馈写了
+`:not(:hover)`，而**触屏上 `:hover` 会粘在最后点过的元素上**——齿轮被点过一次后
+就一直命中 hover，白框永远不消失。改成无条件清除 + 用 `:active` 给按压反馈：
+
+```css
+body .mod-raised { background-color: transparent !important; background-image: none !important; box-shadow: none !important; }
+body .mod-raised:active { background-color: var(--lp-tint) !important; }
+```
+
+回归 46/46 PASS。
+
+---
+
 ## v1.0.51 — 2026-11-27
 
 移动端专项（真机：安卓 16 / Obsidian 1.15.1）。四个问题里三个是真 bug，一个是误解。

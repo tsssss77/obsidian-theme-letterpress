@@ -3139,8 +3139,8 @@ body.lp-linen.is-mobile .mobile-navbar {
 /* ③ 设置齿轮改成「单独的一格」：把「文件列表」那一行让出 44px，
       齿轮贴在右边缘、左侧加一根发丝线，看起来是并排的两个格子。 */
 body.is-mobile .workspace-drawer-tab-options {
-  margin-inline-end: 44px;
-  width: calc(100% - 44px) !important;
+  margin-inline-end: 47px;
+  width: calc(100% - 47px) !important;
 }
 
 /* 齿轮同时带 .clickable-icon 和 .workspace-drawer-header-icon，
@@ -3148,7 +3148,9 @@ body.is-mobile .workspace-drawer-tab-options {
    这里必须写到同样长才压得住 */
 body.is-mobile .workspace-drawer .workspace-drawer-header > .clickable-icon.workspace-drawer-header-icon,
 body.is-mobile .workspace-drawer .workspace-drawer-header > .workspace-drawer-header-icon.workspace-drawer-header-icon {
-  margin: -2.9rem 0 0 auto;
+  /* 往左下各挪 2~3px：垂直与「文件列表」行居中对齐（原来高 2px），
+     水平留 3px 内缩，看起来才是并排的两个格子而不是顶着边 */
+  margin: calc(-2.9rem + 2px) 3px 0 auto;
   border-inline-start: 1px solid var(--lp-rule);
 }
 
@@ -3166,9 +3168,17 @@ body.is-mobile .cm-line.cm-active {
 /* ② 所有带 mod-raised 的"浮起"控件（顶栏按钮组、抽屉齿轮、导航栏……）
       在核心是「纸色 65% + 投影」，铺在布纹纸上就是一块发白的贴片。
       一律拍平：透明、无影；hover/active 仍由核心给反馈。 */
-body .mod-raised:not(:hover) {
+/* 注意：不能用 :not(:hover) 排除 —— 触屏上 :hover 会「粘住」在最后点过的元素上，
+   那样齿轮被点过一次之后就会一直保着白色渐变。这里直接取消浮起样式，
+   按压反馈改用 :active，避免粘滞。 */
+body .mod-raised {
   background-color: transparent !important;
+  background-image: none !important;   /* 核心用的是 linear-gradient，只清 background-color 不够 */
   box-shadow: none !important;
+}
+
+body .mod-raised:active {
+  background-color: var(--lp-tint) !important;
 }
 
 /* ③ 桌面窗口按钮（最小化/最大化/关闭）同样去掉底片 */
