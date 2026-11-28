@@ -58,6 +58,11 @@ const dom = [
   '  <p id="r-tag"><a class="tag" href="#tag">#标签</a></p>',
   '  <p><a class="external-link" id="r-ext" href="https://example.com">官网</a></p>',
   '  <h2 id="r-head">清单</h2>',
+  '  <h1 id="r-h1">书牌</h1>',
+  '  <h3 id="r-h3">三级</h3>',
+  '  <h4 id="r-h4">四级</h4>',
+  '  <h5 id="r-h5">五级</h5>',
+  '  <h6 id="r-h6">六级</h6>',
   '  <ul id="r-standalone"><li>独立列表（前面是标题）</li></ul>',
   '  <p id="r-lead">衡：</p>',
   '  <ul id="r-sub"><li>沉稳、理性、克制。</li></ul>',
@@ -101,7 +106,13 @@ const dom = [
   '  <div class="cm-line"><a class="cm-hmd-footnote"><span id="fnnum" class="cm-underline">1</span></a></div>',
   '  <div id="fndef" class="cm-line HyperMD-footnote">脚注定义</div>',
   '  <div class="cm-line"><div class="cm-table-widget" id="lp-widget"><div class="table-wrapper" id="lp-wrapper"><table><thead><tr><th id="lp-th">人物</th></tr></thead><tbody><tr><td id="lp-td">校对者</td></tr></tbody></table></div></div></div>',
-'  <div class="cm-line"><div class="cm-table-widget"><div class="table-cell-wrapper"><div id="cellline" class="cm-line">单元格文字</div></div></div></div>',
+'  <div class="cm-line"><div class="cm-table-widget"><div class="table-cell-wrapper"><div id="cellline" class="cm-line cm-active">单元格文字</div></div></div></div>',
+'  <div id="lp-h1" class="cm-line HyperMD-header HyperMD-header-1"><span id="lp-h1text" class="cm-header cm-header-1">一级</span></div>',
+'  <div id="lp-h3" class="cm-line HyperMD-header HyperMD-header-3">三级</div>',
+'  <div id="lp-h4" class="cm-line HyperMD-header HyperMD-header-4">四级</div>',
+'  <div id="lp-active" class="cm-line cm-active">当前段落</div>',
+'  <div id="lp-active-quote" class="cm-line cm-active HyperMD-quote HyperMD-quote-1"><span class="cm-blockquote-border">&gt;</span>引用里的当前行</div>',
+'  <div id="lp-active-h2" class="cm-line cm-active HyperMD-header HyperMD-header-2">当前标题</div>',
 '</div></div></div>',
   '<div class="markdown-source-view mod-cm6"><span id="sourceem" class="cm-em">源码模式</span></div>',
   '<div class="workspace">',
@@ -214,6 +225,8 @@ const out = {
   quote: [s("q1").borderInlineStartWidth, s("q1").paddingInlineStart, s("q1","::before").content, s("q2","::before").content],
   quoteSingle: [s("q1").borderInlineStartWidth, s("qborder","::before").content, s("q1","::before").content, s("q2","::before").content],
   quoteCoreLine: [s("qborder","::before").borderInlineStartWidth, s("qborder","::before").borderInlineStartColor, s("q1","::before").borderInlineStartColor],
+  // 引用线往左收 10px（v1.0.69）：和武线 / 当前段落竖线同一条竖线
+  quoteLineInset: [s("q1","::before").insetInlineStart, s("q1","::before").borderInlineStartWidth],
   callout: [s("callout").borderInlineStartWidth, s("callout","::before").content, s("callout").paddingInlineStart],
   nested: [s("nested","::before").content, s("nested").borderInlineStartColor],
   tag: [s("lp-tagend").fontSize, s("lp-tagend").borderInlineEndWidth, s("lp-tagend","::after").content],
@@ -384,6 +397,32 @@ out.resizerHidden = s("lresizer").display;
 document.body.classList.add("lp-hover-sidebar");
 
 document.body.classList.remove("lp-linen");
+// 当前段落（v1.0.60）：不再铺色带，改为左缘一道 2px 朱红竖线；
+// 引用行、表格单元格里不重复画（引用本来就有核心的朱红线）。
+out.activeLineBg = s("lp-active").backgroundColor;
+out.activeMark = [s("lp-active", "::after").content, s("lp-active", "::after").width, s("lp-active", "::after").backgroundColor];
+out.activeMarkLeft = s("lp-active", "::after").insetInlineStart;
+out.activeQuoteMark = s("lp-active-quote", "::after").content;
+out.activeCellMark = s("cellline", "::after").content;
+out.activeHeadingMark = [s("lp-active-h2", "::after").content, s("lp-active-h2", "::after").width];
+// 古籍标题（v1.0.63）：H1 书牌双线框 + 可选印章；H2–H6 文武线框；当前标题变朱红
+document.body.classList.add("lp-classic-headings");
+out.classicH1 = [s("r-h1").borderTopWidth, s("r-h1", "::before").borderTopWidth];
+out.classicH2 = [s("r-head").borderTopWidth, s("r-head").borderTopColor, s("r-head", "::before").position, s("r-head", "::before").height];
+out.classicH3 = [s("r-h3", "::before").width, s("r-h3", "::before").backgroundColor, /matrix|rotate/.test(s("r-h3", "::before").transform)];
+out.classicH4 = [s("r-h4", "::before").width, s("r-h4", "::before").left];
+out.classicH5 = [s("r-h5", "::before").width, s("r-h5", "::before").backgroundColor];
+out.classicH6 = s("r-h6", "::before").content;
+out.classicTint = [s("lp-active-h2").borderTopColor, s("r-head").borderTopColor];
+document.body.classList.add("lp-seal");
+document.body.style.setProperty("--lp-seal-text", '"天水"');
+out.classicSeal = [s("lp-h1text", "::after").content, s("lp-h1text", "::after").backgroundColor, s("lp-h1text", "::after").display, s("lp-h1text", "::after").aspectRatio];
+// 印章文字忘了打引号：@property 把它当成非法字符串，退回初始值「天水」而不是整个消失
+document.body.style.setProperty("--lp-seal-text", "天水");
+out.classicSealFallback = s("lp-h1text", "::after").content;
+document.body.style.removeProperty("--lp-seal-text");
+document.body.classList.remove("lp-seal");
+document.body.classList.remove("lp-classic-headings");
 out.noTexture = bg(s("paper"));
 $("results").textContent = JSON.stringify(out);
 } catch (e) {
@@ -482,6 +521,7 @@ const html = [
     "开关：隐藏大纲线把宽度与颜色都归零": parseFloat(out.hideGuide[0]) === 0 && out.hideGuide[1] === "transparent",
     "实时预览引用退回纯颜色（主题零规则）": out.quote[0] === "0px" && out.quote[1] === "0px" && !out.quote[2].includes("「") && !out.quote[3].includes("「") && out.quoteSingle[0] === "0px" && out.quoteSingle[1] !== "none",
     "核心引用线保留且为朱红 2px": out.quoteCoreLine[0] === "2px" && out.quoteCoreLine[1] === "rgb(176, 58, 44)" && out.quoteCoreLine[2] === "rgb(176, 58, 44)",
+    "引用线回到文线列（和 callout / H1 边框同一列）": out.quoteLineInset[0] === "0px" && parseFloat(out.quoteLineInset[1]) >= 1.5,
     "callout 不被引用样式污染": out.callout[0] === "0px" && out.callout[2] === "0px" && !out.callout[1].includes("「"),
     "嵌套引用无主题装饰": !out.nested[0].includes("「"),
     "标签双框与右下细衬线": out.tag[1] === "2px" && out.tag[2] === '""' && parseFloat(out.tag[0]) > 0,
@@ -493,6 +533,18 @@ const html = [
     "着重号只作用于实际文字": out.emphasis[0] === true && out.emphasis[1] === "none" && out.emphasis[2] === "none",
     "脚注上标 / 定义行 / 不缩进": parseFloat(out.footnote[0]) > 0 && out.footnote[1] === "14.4px" && out.footnote[2] === "1px" && out.footnote[3] === "0px",
     "关闭纸纹不误伤布纹": out.linen === true && out.noTexture === "none",
+    "当前段落不铺色带、左缘一道朱红 2px": out.activeLineBg === "rgba(0, 0, 0, 0)" && out.activeMark[0] === '""' && out.activeMark[1] === "2px" && out.activeMark[2] === "rgb(176, 58, 44)",
+    "当前段落竖线固定在 -10px（武线列）": out.activeMarkLeft === "-10px",
+    "引用 / 表格单元格里的当前行不重复画线": out.activeQuoteMark === "none" && out.activeCellMark === "none",
+    "标题行不画当前段落竖线（::after 留给右侧装饰）": out.activeHeadingMark[0] === "none",
+    "古籍标题：H1 是外粗内细双线框": out.classicH1[0] === "3px" && out.classicH1[1] === "1px",
+    "古籍标题：H2 是文武线（外武 3px + 内文 1px）": out.classicH2[0] === "3px" && out.classicH2[2] === "absolute" && parseFloat(out.classicH2[3]) <= 1.5,
+    "古籍标题：H3 是朱红菱形题花": parseFloat(out.classicH3[0]) >= 6 && out.classicH3[1] === "rgb(176, 58, 44)" && out.classicH3[2] === true,
+    "古籍标题：H4 是 3px 武线段、落在 -10px 那一列": parseFloat(out.classicH4[0]) >= 3 && out.classicH4[1] === "-10px",
+    "古籍标题：H5 是墨色小菱形、H6 无装饰": parseFloat(out.classicH5[0]) >= 5 && out.classicH5[1] === "rgb(31, 32, 25)" && out.classicH6 === "none",
+    "古籍标题：当前标题整组变朱红": out.classicTint[0] === "rgb(176, 58, 44)" && out.classicTint[1] === "rgb(31, 32, 25)",
+    "古籍标题：印章按开关出现、朱红底、方形按字数折行": out.classicSeal[0] === '"天水"' && out.classicSeal[1] === "rgb(176, 58, 44)" && out.classicSeal[2] === "inline-flex" && out.classicSeal[3] === "1 / 1",
+    "古籍标题：印章文字没带引号也不会整个消失（退回初始值）": out.classicSealFallback === '"天水"',
     "侧栏宽度回退值 320px、把手可见": out.sideFallback[0] === "320px" && out.sideFallback[1] === "320px" && out.sideFallback[2] === "block" && out.sideFallback[3] !== "none",
     "插件变量覆盖左栏、右栏独立": out.sideSynced[0] === "312px" && out.sideSynced[1] === "320px",
     "固定展开侧栏有 min-width 地板（防点击闪烁）": out.sideMin[0] === "320px" && out.sideMin[1] === "320px" && out.sideSynced[2] === "312px",
