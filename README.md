@@ -8,20 +8,20 @@
 
 > An editorial theme for Obsidian: warm paper, ink, hairline rules, and exactly two accents — ink-blue for structure, vermilion for annotations. Built around Chinese long-form typography (2-character first-line indent, 34-character measure, hanging punctuation ornaments).
 
-## 可选片段：玉佩挂饰
+## 可选插件：玉佩挂饰（Letterpress Jade Sway）
 
-主题本体不带玉佩（那张手绘 SVG 内联进 CSS 会多出 ~155 KB）。想要的话：
-
-1. 下载 `snippets/letterpress-jade.css`，放进 `<vault>/.obsidian/snippets/`；
-2. 打开「设置 → 外观 → CSS 片段 → 刷新」，启用 `letterpress-jade`。
+主题本体不带玉佩（那张手绘 SVG 内联进 CSS 会多出 ~160 KB）。想要的话装仓库里的
+`plugin/letterpress-jade-sway/` 这个插件：把它整个文件夹放到 `<vault>/.obsidian/plugins/`，
+在「设置 → 第三方插件」里启用即可。
 
 效果：在「标题 · 古籍样式」的标题框右下角挂一枚玉佩——绳圈接在标题框下沿，
-玉璧压在下面属性牌记的上沿，鼠标移上去会像被拨了一下那样左右摆、幅度渐渐收小。
+玉璧压在属性牌记的上沿、穗子垂在牌记里。鼠标划过时按**划动方向和速度**拨动它，
+鼠标离开后还会继续晃、幅度逐渐衰减到停；同一方向再划会重新加力、反向划会抵消。
 
-不需要玉佩就别装，主题会小一半；关掉片段即可恢复原样。
+> 为什么是插件而不是 CSS：CSS 的 `:hover` 只能知道"碰到了"，读不到鼠标的速度与方向，
+> 也无法在 `:hover` 结束后把动画播完——那是 JS 的活。
 
-图源存在 `snippets/letterpress-jade.svg`（已裁掉空白边、坐标保留 1 位小数），
-改图后重新转 base64 替换片段里的 `background-image` 即可。
+不装插件不会有玉佩，主题也不受影响。
 
 ## 两种颜色，各管一件事
 

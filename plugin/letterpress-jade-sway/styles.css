@@ -1,16 +1,5 @@
-/* ============================================================================
-   Letterpress 附加片段 · 玉佩挂饰（可选，不属于主题本体）
-   ----------------------------------------------------------------------------
-   用法：放进 <vault>/.obsidian/snippets/ 后，在「设置 → 外观 → CSS 片段」里打开。
-   关掉或删掉都不影响主题；不需要玉佩就别装，主题会小一半。
-
-   效果：在「标题 · 古籍样式」的标题框右下角挂一枚玉佩——
-   绳圈接在标题框下沿，玉璧压在下面属性牌记的上沿，穗子垂在牌记里；
-   鼠标移上去会像被拨了一下，左右摆几下、幅度渐渐收小。
-
-   图是内联的（SVG → base64）：Obsidian 的主题/片段 CSS 是内联注入的，
-   相对路径 url() 解析不到文件，所以只能内联。
-   ========================================================================== */
+/* Letterpress Jade Sway —— 佩玉挂饰的样式与图。
+   transform 由 main.js 每帧写入 --lp-jade-angle 驱动，本文件不做动画。 */
 
 body.lp-classic-headings .inline-title {
   position: relative;
@@ -29,34 +18,8 @@ body.lp-classic-headings .inline-title::before {
   background-repeat: no-repeat;
   background-size: 100% 100%;
   transform-origin: 50% 0;             /* 以绳圈顶端为轴心 */
-  pointer-events: auto;                /* 鼠标能碰到它，:hover 才会触发 */
+  transform: rotate(var(--lp-jade-angle, 0deg));
+  pointer-events: auto;
+  will-change: transform;
   z-index: 3;
-  /* 鼠标离开时，动画会被移除：这句 transition 让 transform 从"当前摆到的角度"
-     平滑回到 0，看起来像余摆收住，而不是瞬间弹回去。 */
-  transition: transform 0.45s cubic-bezier(0.25, 0.8, 0.35, 1);
-}
-
-/* 阻尼摆动：一开始摆得大，后面越来越小，像被手指拨了一下。
-   纯 CSS 读不到鼠标的方向和速度，所以只能做成"固定方向 + 衰减"；
-   想按鼠标划过方向/速度来摆，需要一小段 JS（可另做插件）。 */
-@keyframes lp-jade-flick {
-  0%   { transform: rotate(0deg); }
-  6%   { transform: rotate(4.6deg); }
-  18%  { transform: rotate(-3.5deg); }
-  32%  { transform: rotate(2.6deg); }
-  47%  { transform: rotate(-1.8deg); }
-  62%  { transform: rotate(1.2deg); }
-  78%  { transform: rotate(-0.7deg); }
-  90%  { transform: rotate(0.3deg); }
-  100% { transform: rotate(0deg); }
-}
-
-body.lp-classic-headings .inline-title:hover::before {
-  animation: lp-jade-flick 2.4s ease-out;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body.lp-classic-headings .inline-title:hover::before {
-    animation: none;
-  }
 }
