@@ -3569,7 +3569,7 @@ body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-2
   content: "";
   position: absolute;
   inset-inline: 0;
-  inset-block-start: 5px;
+  inset-block-start: 7px;
   inline-size: auto;
   block-size: 1px;
   background: var(--lp-cl-mark);
@@ -3581,6 +3581,13 @@ body.lp-classic-headings .markdown-reading-view .markdown-rendered :is(h3, h5),
 body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line:is(.HyperMD-header-3, .HyperMD-header-5) {
   position: relative;
   max-inline-size: none;
+}
+
+/* H3 下面一道文线（细、铺满整行）：草图上「三级标题」下方那条 */
+body.lp-classic-headings .markdown-reading-view .markdown-rendered h3,
+body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-3 {
+  border-block-end: 1px solid var(--lp-cl-mark);
+  padding-block-end: 0.26em;
 }
 
 body.lp-classic-headings .markdown-reading-view .markdown-rendered h3::before,
