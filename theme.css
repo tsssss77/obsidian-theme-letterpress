@@ -2018,9 +2018,38 @@ input[type="range"] {
   color: var(--lp-ink-soft);
 }
 
-/* —— 编辑器细节：朱红笔尖、极淡的当前行 —— */
+/* —— 编辑器细节：朱红笔尖、当前段落的朱红边注 ——
+   当前段落不再整段铺色：LP 里一个段落就是一整条 .cm-line，铺 3% 墨色等于
+   横贯版心的一条灰带，看着像影子。改成在段落左缘画一道 2px 朱红竖线，
+   和引用线同一套语言——「这段正在改」，且色带消失后不再干扰阅读节奏。
+   竖线用绝对定位放到文字左边一点（不让它压到换行后的行首字），
+   高度上下各收一点，免得跟上下段落的线连成一片。 */
 .markdown-source-view.mod-cm6 .cm-line.cm-active {
-  background: color-mix(in srgb, var(--lp-ink) 3%, transparent);
+  position: relative;
+  background: transparent;
+}
+
+body:not(.is-mobile) .markdown-source-view.mod-cm6 .cm-line.cm-active::after {
+  content: "";
+  position: absolute;
+  inset-block: 0.15em;
+  inset-inline-start: -0.45em;
+  inline-size: 2px;
+  background: var(--lp-vermilion);
+  pointer-events: none;
+}
+
+/* 表格单元格 / 嵌入块里跑的是另一套迷你编辑器（.table-cell-wrapper 里那个
+   65px 宽的 .cm-editor），它的 .cm-line 也带 cm-active，边注会画进表格格里。
+   这些地方的"当前行"不算修改段落，清掉。 */
+body:not(.is-mobile) .markdown-source-view.mod-cm6 :is(.table-cell-wrapper, .cm-embed-block, .markdown-embed) .cm-line.cm-active::after {
+  content: none;
+}
+
+/* 引用行本来就有核心画的那条朱红竖线，再加一条就是并排两条（老毛病）。
+   引用里的当前行交给引用线本身。 */
+body:not(.is-mobile) .markdown-source-view.mod-cm6 .cm-line.cm-active[class*="HyperMD-quote"]::after {
+  content: none;
 }
 
 .markdown-source-view.mod-cm6 .cm-cursor,
@@ -3204,12 +3233,13 @@ body.is-mobile .workspace-drawer .workspace-drawer-header > .workspace-drawer-he
 }
 
 /* -----------------------------------------------------------------------------
-   19 · 移动端：去掉「当前段落」色带，按钮不再有白色底片
+   19 · 移动端：当前段落不再铺色带，按钮不再有白色底片
    -------------------------------------------------------------------------- */
 
-/* ① 那条被当成"彩色工具栏"的东西，其实是实时预览的当前段高亮：
-      LP 里一个段落 = 一整条 .cm-line，核心给它铺 3% 黑 → 纸上一条整段长的色带。
-      移动端直接去掉（光标本身已经能指示位置）。 */
+/* ①「当前段落」那条整段色带（LP 里一个段落 = 一整条 .cm-line，铺 3% 墨色）
+   已在 05 区从根上去掉，桌面端改成左缘的朱红边注；移动端**什么都不画**
+   （光标本身已经能指示位置，小屏上再加边注只会挤）。这一条留着兜底：
+   以后要是有别的插件/片段又给当前行铺底色，移动端也不至于冒出灰带。 */
 body.is-mobile .cm-line.cm-active {
   background-color: transparent !important;
 }
