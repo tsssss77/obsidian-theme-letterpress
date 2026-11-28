@@ -73,6 +73,7 @@ const dom = [
   '  <blockquote><p id="r-qlead">他说：</p><ul id="r-qlist"><li><span class="list-bullet"></span>引用里的列表</li></ul></blockquote>',
   '  <div class="callout" id="r-callout"><div class="callout-content"><p id="r-clead">注意：</p><ul id="r-clist"><li><span class="list-bullet"></span>callout 里的列表</li></ul></div></div>',
   '  <div class="callout" id="r-callout2"><div class="callout-content"><ul id="r-clist2"><li><span class="list-bullet"></span>callout 直接以列表开头</li></ul></div></div>',
+  '  <div class="metadata-container" id="r-meta"><div class="metadata-properties-heading">属性</div><div class="metadata-property"><div class="metadata-property-key">作者</div></div></div>',
   '  <table id="r-table"><thead><tr><th id="r-th">人物</th></tr></thead><tbody><tr><td id="r-td">校对者</td></tr></tbody></table>',
   '  <div class="dataview table-view-table"><table id="r-dvtable"><thead><tr><th>人物</th></tr></thead><tbody><tr><td>校对者</td></tr></tbody></table></div>',
   '  <section class="footnotes"><ol><li><p id="r-fnp">脚注正文</p></li></ol></section>',
@@ -423,10 +424,12 @@ out.classicH3Line = [s("r-h3").borderBottomWidth, s("r-h3").borderBottomColor, s
 out.classicH4 = [s("r-h4", "::before").width, s("r-h4", "::before").backgroundColor, /matrix|rotate/.test(s("r-h4", "::before").transform)];
 out.classicH5 = [s("r-h5", "::before").width, s("r-h5", "::before").backgroundColor];
 out.classicH6 = s("r-h6", "::before").content;
+  out.plaqueFrame = [s("r-meta").borderTopWidth, s("r-meta").borderTopColor, s("r-meta", "::before").borderTopWidth, s("r-meta", "::before").inset];
 out.classicTint = [s("lp-active-h2").borderBottomColor, s("r-head").borderBottomColor];
 document.body.classList.add("lp-seal");
 document.body.style.setProperty("--lp-seal-text", '"天水"');
 out.classicSeal = [s("lp-h1text", "::after").content, s("lp-h1text", "::after").backgroundColor, s("lp-h1text", "::after").display, s("lp-h1text", "::after").aspectRatio];
+  out.plaqueSeal = [s("r-meta", "::after").content, s("r-meta", "::after").backgroundColor, s("r-meta", "::after").position];
 // 印章文字忘了打引号：@property 把它当成非法字符串，退回初始值「天水」而不是整个消失
 document.body.style.setProperty("--lp-seal-text", "天水");
 out.classicSealFallback = s("lp-h1text", "::after").content;
@@ -551,6 +554,8 @@ const html = [
     "标题行不画当前段落竖线（::after 留给右侧装饰）": out.activeHeadingMark[0] === "none",
     "古籍标题：H1 是外粗内细双线框": out.classicH1[0] === "3px" && out.classicH1[1] === "1px",
     "古籍标题：H2 文武线在标题下方（下武 3px + 上文 1px）": parseFloat(out.classicH2[0]) >= 2.5 && out.classicH2[2] === "absolute" && parseFloat(out.classicH2[3]) <= 1.5,
+    "属性区做成牌记（外武粗 3px + 内文细 1px）": parseFloat(out.plaqueFrame[0]) >= 2.5 && out.plaqueFrame[1] === "rgb(31, 32, 25)" && parseFloat(out.plaqueFrame[2]) <= 1.5,
+    "牌记右下角随印章开关出现小朱印": String(out.plaqueSeal[0]).includes("天水") && out.plaqueSeal[1] === "rgb(176, 58, 44)" && out.plaqueSeal[2] === "absolute",
     "古籍标题：H3 是朱红菱形题花": parseFloat(out.classicH3[0]) >= 6 && out.classicH3[1] === "rgb(176, 58, 44)" && out.classicH3[2] === true,
     "古籍标题：H4 是墨蓝题花": parseFloat(out.classicH4[0]) >= 6 && out.classicH4[1] === "rgb(46, 79, 102)" && out.classicH4[2] === true,
     "古籍标题：H5 是墨色小菱形、H6 无装饰": parseFloat(out.classicH5[0]) >= 5 && out.classicH5[1] === "rgb(31, 32, 25)" && out.classicH6 === "none",
