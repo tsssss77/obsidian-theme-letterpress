@@ -8,6 +8,21 @@
 
 > An editorial theme for Obsidian: warm paper, ink, hairline rules, and exactly two accents — ink-blue for structure, vermilion for annotations. Built around Chinese long-form typography (2-character first-line indent, 34-character measure, hanging punctuation ornaments).
 
+## 可选片段：玉佩挂饰
+
+主题本体不带玉佩（那张手绘 SVG 内联进 CSS 会多出 ~155 KB）。想要的话：
+
+1. 下载 `snippets/letterpress-jade.css`，放进 `<vault>/.obsidian/snippets/`；
+2. 打开「设置 → 外观 → CSS 片段 → 刷新」，启用 `letterpress-jade`。
+
+效果：在「标题 · 古籍样式」的标题框右下角挂一枚玉佩——绳圈接在标题框下沿，
+玉璧压在下面属性牌记的上沿，鼠标移上去会像被拨了一下那样左右摆、幅度渐渐收小。
+
+不需要玉佩就别装，主题会小一半；关掉片段即可恢复原样。
+
+图源存在 `snippets/letterpress-jade.svg`（已裁掉空白边、坐标保留 1 位小数），
+改图后重新转 base64 替换片段里的 `background-image` 即可。
+
 ## 两种颜色，各管一件事
 
 | 颜色 | 含义 | 出现的地方 |
