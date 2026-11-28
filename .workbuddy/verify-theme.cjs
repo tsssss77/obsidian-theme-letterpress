@@ -410,6 +410,7 @@ document.body.classList.add("lp-classic-headings");
 out.classicH1 = [s("r-h1").borderTopWidth, s("r-h1", "::before").borderTopWidth];
 out.classicH2 = [s("r-head").borderTopWidth, s("r-head").borderTopColor, s("r-head", "::before").position, s("r-head", "::before").height];
 out.classicH3 = [s("r-h3", "::before").width, s("r-h3", "::before").backgroundColor, /matrix|rotate/.test(s("r-h3", "::before").transform)];
+out.classicH3Line = [s("r-h3").borderBottomWidth, s("r-h3").borderBottomColor, s("r-h3").paddingBottom];
 out.classicH4 = [s("r-h4", "::before").width, s("r-h4", "::before").left];
 out.classicH5 = [s("r-h5", "::before").width, s("r-h5", "::before").backgroundColor];
 out.classicH6 = s("r-h6", "::before").content;
@@ -540,6 +541,7 @@ const html = [
     "古籍标题：H1 是外粗内细双线框": out.classicH1[0] === "3px" && out.classicH1[1] === "1px",
     "古籍标题：H2 是文武线（外武 3px + 内文 1px）": out.classicH2[0] === "3px" && out.classicH2[2] === "absolute" && parseFloat(out.classicH2[3]) <= 1.5,
     "古籍标题：H3 是朱红菱形题花": parseFloat(out.classicH3[0]) >= 6 && out.classicH3[1] === "rgb(176, 58, 44)" && out.classicH3[2] === true,
+    "古籍标题：H3 下面补一道文线（细、铺满行）": parseFloat(out.classicH3Line[0]) >= 0.9 && out.classicH3Line[1] === "rgb(31, 32, 25)" && parseFloat(out.classicH3Line[2]) > 0,
     "古籍标题：H4 是 3px 武线段、落在 -10px 那一列": parseFloat(out.classicH4[0]) >= 3 && out.classicH4[1] === "-10px",
     "古籍标题：H5 是墨色小菱形、H6 无装饰": parseFloat(out.classicH5[0]) >= 5 && out.classicH5[1] === "rgb(31, 32, 25)" && out.classicH6 === "none",
     "古籍标题：当前标题整组变朱红": out.classicTint[0] === "rgb(176, 58, 44)" && out.classicTint[1] === "rgb(31, 32, 25)",
