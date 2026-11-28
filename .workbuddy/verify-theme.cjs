@@ -59,6 +59,7 @@ const dom = [
   '  <p id="r-tag"><a class="tag" href="#tag">#标签</a></p>',
   '  <p><a class="external-link" id="r-ext" href="https://example.com">官网</a></p>',
   '  <h2 id="r-head">清单</h2>',
+  '  <h1 class="inline-title" id="r-inlinetitle">笔记标题</h1>',
   '  <h1 id="r-h1">书牌</h1>',
   '  <h3 id="r-h3">三级</h3>',
   '  <h4 id="r-h4">四级</h4>',
@@ -419,6 +420,7 @@ out.activeHeadingMark = [s("lp-active-h2", "::after").content, s("lp-active-h2",
 document.body.classList.add("lp-classic-headings");
 out.classicH1 = [s("r-h1").borderTopWidth, s("r-h1", "::before").borderTopWidth];
 out.classicH1Pad = [s("r-h1").paddingTop, s("r-h1").paddingBottom];
+out.inlineTitleFrame = [s("r-inlinetitle").borderTopWidth, s("r-inlinetitle", "::before").borderTopWidth, s("r-inlinetitle", "::before").inset];
 out.classicH2Before = s("r-head", "::before").insetBlockStart;
 out.classicH2 = [s("r-head").borderBottomWidth, s("r-head").borderBottomColor, s("r-head", "::before").position, s("r-head", "::before").height, s("r-head", "::before").insetBlockEnd];
 out.classicH3 = [s("r-h3", "::before").width, s("r-h3", "::before").backgroundColor, /matrix|rotate/.test(s("r-h3", "::before").transform)];
@@ -431,6 +433,7 @@ out.classicTint = [s("lp-active-h2").borderBottomColor, s("r-head").borderBottom
 document.body.classList.add("lp-seal");
 document.body.style.setProperty("--lp-seal-text", '"天水"');
 out.classicSeal = [s("lp-h1text", "::after").content, s("lp-h1text", "::after").backgroundColor, s("lp-h1text", "::after").display, s("lp-h1text", "::after").width, s("lp-h1text", "::after").height];
+  out.inlineTitleSeal = [s("r-inlinetitle", "::after").content, s("r-inlinetitle", "::after").backgroundColor];
   out.plaqueSeal = [s("r-meta", "::after").content, s("r-meta", "::after").backgroundColor, s("r-meta", "::after").position, s("r-meta", "::after").fontSize, s("r-meta", "::after").transform, s("r-meta", "::after").insetBlockEnd, s("r-meta", "::after").insetInlineEnd];
 // 印章文字忘了打引号：@property 把它当成非法字符串，退回初始值「天水」而不是整个消失
 document.body.style.setProperty("--lp-seal-text", "天水");
@@ -557,6 +560,7 @@ const html = [
     "古籍标题：H1 是外粗内细双线框": out.classicH1[0] === "3px" && out.classicH1[1] === "1px",
     "古籍标题：H2 文武线在标题下方（下武 3px + 上文 1px）": parseFloat(out.classicH2[0]) >= 2.5 && out.classicH2[2] === "absolute" && parseFloat(out.classicH2[3]) <= 1.5,
     "H1 标题在框里上下居中（上内边距比下多 4px 补墨迹重心）": Math.abs(parseFloat(out.classicH1Pad[0]) - parseFloat(out.classicH1Pad[1]) - 4) < 1.5,
+    "内联标题也是书牌（外 3px + 内 1px）、开印章时带印": parseFloat(out.inlineTitleFrame[0]) >= 2.5 && parseFloat(out.inlineTitleFrame[1]) <= 1.5 && String(out.inlineTitleSeal[0]).includes("天水") && out.inlineTitleSeal[1] === "rgb(176, 58, 44)",
     "H2 的文线贴在标题下方（阅读模式不被章节号定位抢走 top）": parseFloat(out.classicH2Before) > 30,
     "属性区做成牌记（外武粗 3px + 内文细 1px）": parseFloat(out.plaqueFrame[0]) >= 2.5 && out.plaqueFrame[1] === "rgb(31, 32, 25)" && parseFloat(out.plaqueFrame[2]) <= 1.5,
     "牌记右下角随印章开关出现小朱印": String(out.plaqueSeal[0]).includes("天水") && out.plaqueSeal[1] === "rgb(176, 58, 44)" && out.plaqueSeal[2] === "absolute",
