@@ -423,6 +423,7 @@ out.classicH1Pad = [s("r-h1").paddingTop, s("r-h1").paddingBottom];
 out.inlineTitleFrame = [s("r-inlinetitle").borderTopWidth, s("r-inlinetitle").outlineWidth, s("r-inlinetitle").outlineOffset];
 out.classicH2Before = s("r-head", "::before").insetBlockStart;
 out.classicH2 = [s("r-head").borderBottomWidth, s("r-head").borderBottomColor, s("r-head", "::before").position, s("r-head", "::before").height, s("r-head", "::before").insetBlockEnd];
+out.classicH2Width = [s("r-head", "::before").width, s("r-head").width];
 out.classicH3 = [s("r-h3", "::before").width, s("r-h3", "::before").backgroundColor, /matrix|rotate/.test(s("r-h3", "::before").transform)];
 out.classicH3Line = [s("r-h3").borderBottomWidth, s("r-h3").borderBottomColor, s("r-h3").paddingBottom];
 out.classicH4 = [s("r-h4", "::before").width, s("r-h4", "::before").backgroundColor, /matrix|rotate/.test(s("r-h4", "::before").transform)];
@@ -561,6 +562,7 @@ const html = [
     "标题行不画当前段落竖线（::after 留给右侧装饰）": out.activeHeadingMark[0] === "none",
     "古籍标题：H1 是外粗内细双线框": out.classicH1[0] === "3px" && out.classicH1[1] === "1px",
     "古籍标题：H2 文武线在标题下方（下武 3px + 上文 1px）": parseFloat(out.classicH2[0]) >= 2.5 && out.classicH2[2] === "absolute" && parseFloat(out.classicH2[3]) <= 1.5,
+    "H2 的文线和武线一样长（别继承蓝方块的 margin）": Math.abs(parseFloat(out.classicH2Width[0]) - parseFloat(out.classicH2Width[1])) < 2,
     "H1 标题在框里上下居中（上内边距比下多 4px 补墨迹重心）": Math.abs(parseFloat(out.classicH1Pad[0]) - parseFloat(out.classicH1Pad[1]) - 4) < 1.5,
     "内联标题也是书牌（外 3px + 内 1px）、开印章时带印": parseFloat(out.inlineTitleFrame[0]) >= 2.5 && parseFloat(out.inlineTitleFrame[1]) <= 1.5 && parseFloat(out.inlineTitleFrame[2]) < 0 && String(out.inlineTitleSeal[0]).includes("天水") && out.inlineTitleSeal[1] === "rgb(176, 58, 44)",
     "H2 的文线贴在标题下方（阅读模式不被章节号定位抢走 top）": parseFloat(out.classicH2Before) > 30,
