@@ -3563,7 +3563,7 @@ body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-2
   max-inline-size: none;
   border-block-start: none;
   border-block-end: 3px solid var(--lp-cl-mark);
-  padding-block: 0.25em 0.8em;
+  padding-block: 0.2em 0.42em;
   padding-inline: 0;
 }
 
