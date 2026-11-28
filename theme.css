@@ -88,7 +88,7 @@ settings:
   -
     id: lp-classic-headings
     title: 标题 · 古籍样式（书牌 / 文武线框 / 印章）
-    description: 换成古籍版式的标题：一级是双线书牌框（可选盖一枚印章）；二级是文武线（上外武粗、下内文细，铺满整行）；三级朱红题花、四级武线段、五级墨色题花、六级纯文字。打开后会顶掉默认的标题装饰；光标停在标题上时整组装饰变朱红。阅读模式与实时预览都生效，移动端也跟随。
+    description: 换成古籍版式的标题：一级是双线书牌框（可选盖一枚印章）；二级标题下面一道文武线（上文细、下武粗，铺满整行）；三级朱红题花、四级墨蓝题花、五级墨色题花、六级纯文字。打开后会顶掉默认的标题装饰；光标停在标题上时整组装饰变朱红。阅读模式与实时预览都生效，移动端也跟随。
     type: class-toggle
     default: false
   -
@@ -3476,6 +3476,7 @@ body.is-mobile .workspace-drawer .nav-buttons-container::after {
 
 body.lp-classic-headings {
   --lp-cl-mark: var(--lp-ink);
+  --lp-dia-h4: var(--lp-ink-blue);
 }
 
 /* 把印文注册成 <string> 类型：Style Settings 里如果忘了打英文双引号，
@@ -3490,6 +3491,7 @@ body.lp-classic-headings {
 /* 当前标题：整组装饰变朱红 */
 body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.cm-active[class*="HyperMD-header"] {
   --lp-cl-mark: var(--lp-vermilion);
+  --lp-dia-h4: var(--lp-vermilion);
 }
 
 /* —— H1：双线书牌 —— */
@@ -3554,13 +3556,14 @@ body.lp-classic-headings.lp-seal .markdown-source-view.mod-cm6 .cm-line.HyperMD-
 }
 
 /* —— H2：文武线（横向）—— 外粗（武）在上、内细（文）在下，铺满整行 —— */
+/* H2：文武线放在标题**下面**——贴近字的是细文线，再往下是粗武线（武在外）。 */
 body.lp-classic-headings .markdown-reading-view .markdown-rendered h2,
 body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-2 {
   position: relative;
   max-inline-size: none;
-  border-block-start: 3px solid var(--lp-cl-mark);
-  border-block-end: none;
-  padding-block: 0.75em 0.3em;
+  border-block-start: none;
+  border-block-end: 3px solid var(--lp-cl-mark);
+  padding-block: 0.25em 0.8em;
   padding-inline: 0;
 }
 
@@ -3569,7 +3572,7 @@ body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-2
   content: "";
   position: absolute;
   inset-inline: 0;
-  inset-block-start: 7px;
+  inset-block-end: 5px;
   inline-size: auto;
   block-size: 1px;
   background: var(--lp-cl-mark);
@@ -3581,13 +3584,6 @@ body.lp-classic-headings .markdown-reading-view .markdown-rendered :is(h3, h5),
 body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line:is(.HyperMD-header-3, .HyperMD-header-5) {
   position: relative;
   max-inline-size: none;
-}
-
-/* H3 下面一道文线（细、铺满整行）：草图上「三级标题」下方那条 */
-body.lp-classic-headings .markdown-reading-view .markdown-rendered h3,
-body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-3 {
-  border-block-end: 1px solid var(--lp-cl-mark);
-  padding-block-end: 0.26em;
 }
 
 body.lp-classic-headings .markdown-reading-view .markdown-rendered h3::before,
@@ -3604,7 +3600,7 @@ body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-3
   pointer-events: none;
 }
 
-/* —— H4：一截武线（三像素粗、贴在武线那一列） —— */
+/* H4：墨蓝题花（比 H3 略小），也挂在武线那一列 */
 body.lp-classic-headings .markdown-reading-view .markdown-rendered h4,
 body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-4 {
   position: relative;
@@ -3615,10 +3611,13 @@ body.lp-classic-headings .markdown-reading-view .markdown-rendered h4::before,
 body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-4::before {
   content: "";
   position: absolute;
-  inset-inline-start: -10px;
-  inset-block: 0.2em;
-  inline-size: 3px;
-  background: var(--lp-cl-mark);
+  inset-inline-start: -12px;
+  inset-block-start: 50%;
+  inline-size: 7px;
+  block-size: 7px;
+  margin-block-start: -3.5px;
+  background: var(--lp-dia-h4);
+  transform: rotate(45deg);
   pointer-events: none;
 }
 
