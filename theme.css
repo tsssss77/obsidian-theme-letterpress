@@ -3703,6 +3703,8 @@ body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-2
   inset-block-start: auto;
   inline-size: auto;
   block-size: 1px;
+  margin: 0;          /* 别继承核心那枚蓝色小方块留下的 margin-inline-end */
+
   background: var(--lp-cl-mark);
   pointer-events: none;
 }
