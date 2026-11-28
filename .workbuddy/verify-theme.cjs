@@ -434,6 +434,10 @@ document.body.classList.add("lp-seal");
 document.body.style.setProperty("--lp-seal-text", '"天水"');
 out.classicSeal = [s("lp-h1text", "::after").content, s("lp-h1text", "::after").backgroundColor, s("lp-h1text", "::after").display, s("lp-h1text", "::after").width, s("lp-h1text", "::after").height];
   out.inlineTitleSeal = [s("r-inlinetitle", "::after").content, s("r-inlinetitle", "::after").backgroundColor];
+  document.body.classList.add("lp-jade");
+  out.jadePendant = [(s("r-inlinetitle", "::before").backgroundImage || "").includes("data:image/svg"), s("r-inlinetitle", "::before").position, s("r-inlinetitle", "::before").backgroundColor];
+  out.jadeSway = [...document.styleSheets].some(sh => { try { return [...sh.cssRules].some(r => /lp-jade-sway/.test(r.cssText)); } catch (e) { return false; } });
+  document.body.classList.remove("lp-jade");
   out.plaqueSeal = [s("r-meta", "::after").content, s("r-meta", "::after").backgroundColor, s("r-meta", "::after").position, s("r-meta", "::after").fontSize, s("r-meta", "::after").transform, s("r-meta", "::after").insetBlockEnd, s("r-meta", "::after").insetInlineEnd];
 // 印章文字忘了打引号：@property 把它当成非法字符串，退回初始值「天水」而不是整个消失
 document.body.style.setProperty("--lp-seal-text", "天水");
@@ -561,6 +565,7 @@ const html = [
     "古籍标题：H2 文武线在标题下方（下武 3px + 上文 1px）": parseFloat(out.classicH2[0]) >= 2.5 && out.classicH2[2] === "absolute" && parseFloat(out.classicH2[3]) <= 1.5,
     "H1 标题在框里上下居中（上内边距比下多 4px 补墨迹重心）": Math.abs(parseFloat(out.classicH1Pad[0]) - parseFloat(out.classicH1Pad[1]) - 4) < 1.5,
     "内联标题也是书牌（外 3px + 内 1px）、开印章时带印": parseFloat(out.inlineTitleFrame[0]) >= 2.5 && parseFloat(out.inlineTitleFrame[1]) <= 1.5 && String(out.inlineTitleSeal[0]).includes("天水") && out.inlineTitleSeal[1] === "rgb(176, 58, 44)",
+    "佩玉开关：挂在标题框下、带摇晃动画（默认关）": out.jadePendant[0] === true && out.jadePendant[1] === "absolute" && out.jadePendant[2] === "rgba(0, 0, 0, 0)" && out.jadeSway === true,
     "H2 的文线贴在标题下方（阅读模式不被章节号定位抢走 top）": parseFloat(out.classicH2Before) > 30,
     "属性区做成牌记（外武粗 3px + 内文细 1px）": parseFloat(out.plaqueFrame[0]) >= 2.5 && out.plaqueFrame[1] === "rgb(31, 32, 25)" && parseFloat(out.plaqueFrame[2]) <= 1.5,
     "牌记右下角随印章开关出现小朱印": String(out.plaqueSeal[0]).includes("天水") && out.plaqueSeal[1] === "rgb(176, 58, 44)" && out.plaqueSeal[2] === "absolute",
