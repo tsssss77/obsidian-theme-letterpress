@@ -7,11 +7,50 @@
 ## 怎么接手
 
 1. 先读 `theme.css` 顶部的 `@settings` 区块（Style Settings 开关）和 `01 色板` / `02 语义变量`，所有颜色都应走 `--lp-*` 变量，浅深色各定义一遍。
-2. 改完跑回归：`node .workbuddy/verify-theme.cjs`（需要本机 Edge/Chrome；可用 `LETTERPRESS_BROWSER` 指定路径）。脚本把 `theme.css` 注入一份模拟 Obsidian DOM 的样张，读取 `getComputedStyle` + `getBoundingClientRect()` 做 **46 项断言**；样张里注入了核心的表格 widget 布局、引用竖线、以及**列表缩进（`--list-indent-editing` / `.cm-formatting-list-*` padding / `.cm-line{padding:0}`）** 规则（故意放在主题之后，逼选择器写得够长），在 probe 里动态模拟**本库真实启用的 CSS 片段与 Style Settings 配置**（v1.0.41），并按核心 r3 算法模拟**列表行内悬挂缩进**（v1.0.43）。**连续六轮的教训：样张里缺了什么真机有的东西，断言就会全绿但白测**——尤其别漏「加载顺序更靠后 / 优先级更高 / 行内样式」这一类干扰；加新功能时先补真机机制，断言尽量量真实渲染位置而不是只读取声明值。v1.0.45 起列表断言改为按上下文分场景：正文带出的一级圆点必须与段首同 x、标题后 / 后续 / 隔空行的必须回到核心左缘、两级必须递进；同时审计「改列表左侧几何的规则只能有一条 `+` 链且只设前缀变量」。不再断言某个具体 px 值，也不再用「所有圆点同一条左缘」。探针有 try/catch 错误上报；注意 probe 是模板字符串，**别在其中写含 `\(` 之类反斜杠的正则**（会被吞掉导致整个探针脚本语法错误）。
+2. 改完跑回归：`node .workbuddy/verify-theme.cjs`（需要本机 Edge/Chrome；可用 `LETTERPRESS_BROWSER` 指定路径）。脚本把 `theme.css` 注入一份模拟 Obsidian DOM 的样张，读取 `getComputedStyle` + `getBoundingClientRect()` 做 **49 项断言**；样张里注入了核心的表格 widget 布局、引用竖线、以及**列表缩进（`--list-indent-editing` / `.cm-formatting-list-*` padding / `.cm-line{padding:0}`）** 规则（故意放在主题之后，逼选择器写得够长），在 probe 里动态模拟**本库真实启用的 CSS 片段与 Style Settings 配置**（v1.0.41），并按核心 r3 算法模拟**列表行内悬挂缩进**（v1.0.43）。**连续六轮的教训：样张里缺了什么真机有的东西，断言就会全绿但白测**——尤其别漏「加载顺序更靠后 / 优先级更高 / 行内样式」这一类干扰；加新功能时先补真机机制，断言尽量量真实渲染位置而不是只读取声明值。v1.0.45 起列表断言改为按上下文分场景：正文带出的一级圆点必须与段首同 x、标题后 / 后续 / 隔空行的必须回到核心左缘、两级必须递进；同时审计「改列表左侧几何的规则只能有一条 `+` 链且只设前缀变量」。不再断言某个具体 px 值，也不再用「所有圆点同一条左缘」。探针有 try/catch 错误上报；注意 probe 是模板字符串，**别在其中写含 `\(` 之类反斜杠的正则**（会被吞掉导致整个探针脚本语法错误）。
 3. 侧栏宽度同步依赖可选插件 `.workbuddy/sidebar-sync/`（源码），本库已装到 `.obsidian/plugins/letterpress-sidebar-sync/`。**主题分发给别人时不会附带它**，CSS 会自动回退到 Style Settings 里的宽度。
 4. 本库真机环境比样张多四类东西，排查「没生效」时先查它们：`.obsidian/snippets/两端对齐.css`（含 `padding-left:1.2em !important`）、`.obsidian/plugins/obsidian-style-settings/data.json`（`lp-paragraph-space: true` 等）、另外三个启用片段、以及**核心写入的列表行内悬挂缩进**（v1.0.43 确认真机 51px 来自 `textIndent=-f / paddingInlineStart=f`）。**核实某个类名或核心行为，一律搜 `D:/obsidian/resources/obsidian.asar`。**
 5. 改动后记得 bump `manifest.json` 的 `version`（当前 **1.0.59**）。
 6. 目视对照仓库根目录的 `Letterpress 样张.md`：引用、标签、链接、列表混排、着重号、脚注、callout、表格居中、纸纹开关各看一遍。无头浏览器测不到 CM6 的软换行折行、真实字体和窗口宽度相关的媒体查询。
+
+---
+
+## v1.0.60 — 2026-11-28
+
+### 当前段落：去掉整段色带，改成左缘一道朱红竖线
+
+用户说桌面端「选中段落有阴影实在太难看」。先查了来源：**不是核心画的**——
+`.cm-active` 在核心 CSS 里没有任何底色，`--line-background` 那几个命中全是
+HyperMD 的类名巧合。真正铺色的是主题自己：
+
+```css
+.markdown-source-view.mod-cm6 .cm-line.cm-active {
+  background: color-mix(in srgb, var(--lp-ink) 3%, transparent);
+}
+```
+
+v1.0.x 给移动端加的 `transparent !important` 只清了手机，桌面一直留着；
+LP 里一个段落就是一整条 `.cm-line`，3% 墨色横贯版心，看着像影子。
+
+改法：
+
+- 底色删掉（`background: transparent`），换成段落左缘一道 2px 朱红竖线：
+  `inset-block: 0.15em`、`inset-inline-start: -0.45em`（≈8px，落在文字列左侧的页边），
+  和引用线同一套语言——「这段正在改」。
+- 竖线用 `::after`，**不能用 `::before`**：H2/H3 行本来就有 `::before`（蓝方块 /
+  菱形标题标记），同一条 `.cm-line` 的 `::before` 会合并声明，实测把标题的小方块
+  挤成了页边的一条竖线。换成 `::after` 后两者互不干扰。
+- 排除两类「当前行」：
+  1. `.table-cell-wrapper` / `.cm-embed-block` / `.markdown-embed` 里的迷你编辑器。
+     Obsidian 1.15 的表格单元格是一套 65px 宽的嵌套 CM，`.cm-line.cm-active` 照样存在，
+     不排除就会在表格格里画一道红线。
+  2. 引用行（`[class*="HyperMD-quote"]`）。引用本来就有核心那条朱红线，再加一条
+     就是并排两条——正是 v1.0.35–38 踩过的双线坑。引用里的当前行交给引用线本身。
+- 移动端维持原样（只清色带、不画线），规则仍是 `body:not(.is-mobile)`。
+
+回归：样张新增「当前段落 / 引用里的当前行 / 表格单元格里的当前行 / 当前标题行」四个节点，
+断言补 3 条（不铺色带 + 朱红 2px；引用与表格里不重复画；标题行不与标题标记打架），
+**49/49 PASS**。
 
 ---
 
