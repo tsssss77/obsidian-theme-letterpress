@@ -3521,12 +3521,14 @@ body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-1
 }
 
 /* —— H1 印章 ——
+   ⚠ 必须排除 .cm-formatting：光标落在标题行上时，核心会把「# 」那一段也包成
+   .cm-header-1，不排除就会在 # 后面多盖一枚印（一编辑标题就变两枚）。
    文字来自 Style Settings 的「印章文字」（带引号的字符串），字体来自「印章字体」。
    不同字数的排版交给排版本身：max-inline-size 只够两个字一行，于是
    1 字 = 方印、2 字 = 横印、3/4 字自动折成两行（4 字正好 2×2）。
    要注意 CSS 读不到文档内容，所以印文只能是一个固定字符串（见 CHANGELOG 说明）。 */
 body.lp-classic-headings.lp-seal .markdown-reading-view .markdown-rendered h1:not(.inline-title)::after,
-body.lp-classic-headings.lp-seal .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-1 > .cm-header-1::after {
+body.lp-classic-headings.lp-seal .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-1 > .cm-header-1:not(.cm-formatting)::after {
   content: var(--lp-seal-text, "天水");
   display: inline-flex;
   align-items: center;
