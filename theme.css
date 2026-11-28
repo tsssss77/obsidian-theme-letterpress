@@ -88,7 +88,7 @@ settings:
   -
     id: lp-classic-headings
     title: 标题 · 古籍样式（书牌 / 文武线框 / 印章）
-    description: 换成古籍版式的标题：一级是一圈外粗内细的双线书牌框（可选盖一枚印章）；二到六级是通栏细框加两端一道武线，只靠字号区分层级。打开后会顶掉默认的标题装饰；光标停在标题上时整组装饰变朱红。阅读模式与实时预览都生效，移动端也跟随。
+    description: 换成古籍版式的标题：一级是双线书牌框（可选盖一枚印章）；二级是文武线（上外武粗、下内文细，铺满整行）；三级朱红题花、四级武线段、五级墨色题花、六级纯文字。打开后会顶掉默认的标题装饰；光标停在标题上时整组装饰变朱红。阅读模式与实时预览都生效，移动端也跟随。
     type: class-toggle
     default: false
   -
@@ -2062,7 +2062,7 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6 .cm-line.cm-active:not([class
   content: "";
   position: absolute;
   inset-block: 0.15em;
-  inset-inline-start: -0.45em;
+  inset-inline-start: -10px;
   inline-size: 2px;
   background: var(--lp-vermilion);
   pointer-events: none;
@@ -2594,19 +2594,9 @@ body.lp-hide-indent-guide {
    注意：以后若再想给实时预览引用加样式，别碰 padding-inline-start /
    border-inline-start，也别关核心的 ::before —— 那正是双线的来源。 */
 
-/* 引用线向左收 10px：和标题框的「武线」、以及当前段落那道朱红竖线
-   落在同一条竖线上。只挪线、不挪字：padding 不动，
-   引用文字的位置一点不变。 */
-body .markdown-source-view.mod-cm6.is-live-preview .HyperMD-quote::before {
-  inset-inline-start: -10px;
-}
-
-/* 阅读模式的引用线同样往左 10px：margin 把整块拉出去、
-   padding 补回来，文字位置不变。两个视图看起来才一致。 */
-.markdown-rendered blockquote {
-  margin-inline-start: -10px;
-  padding-inline-start: calc(1.9em + 10px);
-}
+/* 引用线：保持在版心左缘（文线列）——和 callout 语义线、
+   H1 书牌边框同一列；武线才往外 10px（H4 武线段、
+   H3/H5 题花、当前段落竖线）。所以这里不用再挪线。 */
 
 /* 引用 / callout 里的列表不做「从属右移」。
    上面那条 3em 是给正文段落对齐用的（正文段首缩进 2em，圆点压在那条线上）；
@@ -3474,19 +3464,19 @@ body.is-mobile .workspace-drawer .nav-buttons-container::after {
   mask-image: linear-gradient(to top, #000 0 30%, transparent 100%);
 }
 /* -----------------------------------------------------------------------------
-   23 · 古籍标题（可选）：书牌 / 文武线框 / 印章
+   23 · 古籍标题（可选）：书牌 / 文武线 / 题花 / 印章
    -------------------------------------------------------------------------- */
-/* 用 body.lp-classic-headings 这个开关包起来，默认关，不影响原来的标题装饰。
-   · H1 书牌：外框 3px + 内框 1px（::before 只画边、不填色，纸纹透得过去），整行铺满；
-     标题后面可以盖一枚朱红印章（见下，另有一个开关）。
-   · H2–H6 文武线框：通栏一圈细框（文线）+ 两端外侧各一道粗竖线（武线），
-     四、五、六级只在字号上区分——和古籍里「版心同款、字级不同」一个意思。
-   · 装饰颜色统一由 --lp-cl-mark 给，所以「光标停在标题上 → 整组变朱红」只有一条规则。
-   坑：① 阅读模式的选择器要带 .markdown-reading-view——1180px 那条媒体查询里
-      「H2::before 绝对定位到页边当章节号」的优先级更高，不带就压不过。
-      ② 标题行不画「当前段落」那道朱红竖线（见 05 区），标题的「正在编辑」
-      改成整组装饰变朱红。
-   -------------------------------------------------------------------------- */
+/* 竖线规矩（整套版面共用）：
+   · 文线 = 版心左缘那一列：引用线、callout 语义线、H1 书牌边框；
+   · 武线 = 再往左 10px 那一列：H4 的武线段、H3/H5 的题花、当前段落竖线。
+   武线永远比文线更靠外——看到细线（文）在里、粗线（武）在外就对了。
+   层级越高装饰越重：H1 书牌框 → H2 文武线 → H3 朱红题花 → H4 武线段 →
+   H5 墨色题花（小一号）→ H6 纯文字。颜色统一走 --lp-cl-mark，
+   光标停在标题上时整组变朱红（H3 的朱红题花本来就是红的，不再变）。 */
+
+body.lp-classic-headings {
+  --lp-cl-mark: var(--lp-ink);
+}
 
 /* 把印文注册成 <string> 类型：Style Settings 里如果忘了打英文双引号，
    声明会解析失败、退回初始值「天水」，印章不会整个消失。
@@ -3497,16 +3487,12 @@ body.is-mobile .workspace-drawer .nav-buttons-container::after {
   initial-value: "天水";
 }
 
-body.lp-classic-headings {
-  --lp-cl-mark: var(--lp-ink);
-}
-
 /* 当前标题：整组装饰变朱红 */
 body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.cm-active[class*="HyperMD-header"] {
   --lp-cl-mark: var(--lp-vermilion);
 }
 
-/* —— H1 书牌 —— */
+/* —— H1：双线书牌 —— */
 body.lp-classic-headings .markdown-reading-view .markdown-rendered h1:not(.inline-title),
 body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-1 {
   position: relative;
@@ -3537,10 +3523,8 @@ body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-1
 /* —— H1 印章 ——
    ⚠ 必须排除 .cm-formatting：光标落在标题行上时，核心会把「# 」那一段也包成
    .cm-header-1，不排除就会在 # 后面多盖一枚印（一编辑标题就变两枚）。
-   文字来自 Style Settings 的「印章文字」（带引号的字符串），字体来自「印章字体」。
-   不同字数的排版交给排版本身：max-inline-size 只够两个字一行，于是
-   1 字 = 方印、2 字 = 横印、3/4 字自动折成两行（4 字正好 2×2）。
-   要注意 CSS 读不到文档内容，所以印文只能是一个固定字符串（见 CHANGELOG 说明）。 */
+   不同字数交给排版：max-inline-size 只够两个字一行，于是两字横排、三字 2+1、
+   四字 2×2；vertical-align: middle + top 微调让印章和标题视觉对齐。 */
 body.lp-classic-headings.lp-seal .markdown-reading-view .markdown-rendered h1:not(.inline-title)::after,
 body.lp-classic-headings.lp-seal .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-1 > .cm-header-1:not(.cm-formatting)::after {
   content: var(--lp-seal-text, "天水");
@@ -3549,18 +3533,10 @@ body.lp-classic-headings.lp-seal .markdown-source-view.mod-cm6 .cm-line.HyperMD-
   justify-content: center;
   margin-inline-start: 0.55em;
   padding: 0.14em 0.18em;
-  /* 每行只放两个字：上限必须小于「三字宽」。
-     篆体这类字体的字身比 1em 窄（实测约 0.86em），写 2.6em 时三个字正好挤进一行，
-     于是四字印变成"上三下一"、三字印变成一字一行——这里压到 2.2em，
-     0.86~1.05em 的字身都只能排两个字。 */
   max-inline-size: 2.2em;
   min-inline-size: 1.2em;
   min-block-size: 1.2em;
   aspect-ratio: 1;
-  /* 用 middle 而不是固定 em：印章可能是一行（2 字）或两行（3/4 字），
-     盒高不一样，固定偏移会把两行印压到标题基线以下。
-     再往上提一点点配平：中日文汉字墨迹的重心比"盒子中线"略偏上，
-     只靠 middle 看着还是低一丁点。 */
   vertical-align: middle;
   position: relative;
   top: -0.18em;
@@ -3577,48 +3553,84 @@ body.lp-classic-headings.lp-seal .markdown-source-view.mod-cm6 .cm-line.HyperMD-
   pointer-events: none;
 }
 
-/* —— H2–H6 文武线框 —— */
-body.lp-classic-headings .markdown-reading-view .markdown-rendered :is(h2, h3, h4, h5, h6),
-body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line:is(.HyperMD-header-2, .HyperMD-header-3, .HyperMD-header-4, .HyperMD-header-5, .HyperMD-header-6) {
+/* —— H2：文武线（横向）—— 外粗（武）在上、内细（文）在下，铺满整行 —— */
+body.lp-classic-headings .markdown-reading-view .markdown-rendered h2,
+body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-2 {
   position: relative;
   max-inline-size: none;
-  border: 1.5px solid var(--lp-cl-mark);
-  padding-inline: 0.7em;
-  padding-block: 0.2em 0.3em;
-  background-image: none;
+  border-block-start: 3px solid var(--lp-cl-mark);
+  border-block-end: none;
+  padding-block: 0.75em 0.3em;
+  padding-inline: 0;
 }
 
-body.lp-classic-headings .markdown-reading-view .markdown-rendered :is(h2, h3, h4, h5, h6)::before,
-body.lp-classic-headings .markdown-reading-view .markdown-rendered :is(h2, h3, h4, h5, h6)::after,
-body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line:is(.HyperMD-header-2, .HyperMD-header-3, .HyperMD-header-4, .HyperMD-header-5, .HyperMD-header-6)::before,
-body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line:is(.HyperMD-header-2, .HyperMD-header-3, .HyperMD-header-4, .HyperMD-header-5, .HyperMD-header-6)::after {
+body.lp-classic-headings .markdown-reading-view .markdown-rendered h2::before,
+body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-2::before {
   content: "";
   position: absolute;
-  /* 固定 px 而不是 em：各级字号不同，em 会让两端的武线错开、看着歪 */
-  inset-block: -3px;
-  inline-size: 3px;
-  /* 清掉核心旧标题标记（H2 小方块 / H3 菱形）留下的高度、字号与旋转 */
-  block-size: auto;
-  margin: 0;
-  transform: none;
+  inset-inline: 0;
+  inset-block-start: 5px;
+  inline-size: auto;
+  block-size: 1px;
   background: var(--lp-cl-mark);
   pointer-events: none;
 }
 
-body.lp-classic-headings .markdown-reading-view .markdown-rendered :is(h2, h3, h4, h5, h6)::before,
-body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line:is(.HyperMD-header-2, .HyperMD-header-3, .HyperMD-header-4, .HyperMD-header-5, .HyperMD-header-6)::before {
+/* —— H3：朱红菱形题花（用分割线中间那枚菱形的形状） —— */
+body.lp-classic-headings .markdown-reading-view .markdown-rendered :is(h3, h5),
+body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line:is(.HyperMD-header-3, .HyperMD-header-5) {
+  position: relative;
+  max-inline-size: none;
+}
+
+body.lp-classic-headings .markdown-reading-view .markdown-rendered h3::before,
+body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-3::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -12.5px;
+  inset-block-start: 50%;
+  inline-size: 8px;
+  block-size: 8px;
+  margin-block-start: -4px;
+  background: var(--lp-vermilion);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+/* —— H4：一截武线（三像素粗、贴在武线那一列） —— */
+body.lp-classic-headings .markdown-reading-view .markdown-rendered h4,
+body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-4 {
+  position: relative;
+  max-inline-size: none;
+}
+
+body.lp-classic-headings .markdown-reading-view .markdown-rendered h4::before,
+body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-4::before {
+  content: "";
+  position: absolute;
   inset-inline-start: -10px;
+  inset-block: 0.2em;
+  inline-size: 3px;
+  background: var(--lp-cl-mark);
+  pointer-events: none;
 }
 
-body.lp-classic-headings .markdown-reading-view .markdown-rendered :is(h2, h3, h4, h5, h6)::after,
-body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line:is(.HyperMD-header-2, .HyperMD-header-3, .HyperMD-header-4, .HyperMD-header-5, .HyperMD-header-6)::after {
-  inset-inline-end: -10px;
+/* —— H5：墨色题花（比 H3 小一号） —— */
+body.lp-classic-headings .markdown-reading-view .markdown-rendered h5::before,
+body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-5::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -11.5px;
+  inset-block-start: 50%;
+  inline-size: 6px;
+  block-size: 6px;
+  margin-block-start: -3px;
+  background: var(--lp-cl-mark);
+  transform: rotate(45deg);
+  pointer-events: none;
 }
 
-/* 清掉上一版的鱼尾 / 象鼻残留 */
-body.lp-classic-headings .markdown-reading-view .markdown-rendered :is(h2, h3)::before {
-  background-image: none;
-}
+/* —— H6：纯文字，不加装饰 —— */
 
 /* -----------------------------------------------------------------------------
    结语：这套主题没有第三种颜色。
