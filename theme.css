@@ -97,7 +97,7 @@ settings:
   -
     id: lp-classic-headings
     title: 标题 · 古籍样式（书牌 / 文武线框 / 印章）
-    description: 换成古籍版式的标题：一级是双线书牌框（可选盖一枚印章）；二级标题下面一道文武线（上文细、下武粗，铺满整行）；三级朱红题花、四级墨蓝题花、五级墨色题花、六级纯文字；属性区（frontmatter）也会框成「牌记」（外武粗 3px、内文细 1px）。打开后会顶掉默认的标题装饰；光标停在标题上时整组装饰变朱红。阅读模式与实时预览都生效，移动端也跟随。
+    description: 换成古籍版式的标题：一级是双线书牌框（可选盖一枚印章）；二级标题下面一道文武线（上文细、下武粗，铺满整行）；三级朱红题花、四级墨蓝题花、五级墨色题花、六级纯文字；内联标题也会做成书牌式；属性区（frontmatter）也会框成「牌记」（外武粗 3px、内文细 1px）。打开后会顶掉默认的标题装饰；光标停在标题上时整组装饰变朱红。阅读模式与实时预览都生效，移动端也跟随。
     type: class-toggle
     default: false
   -
@@ -3610,6 +3610,55 @@ body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-1
    .cm-header-1，不排除就会在 # 后面多盖一枚印（一编辑标题就变两枚）。
    不同字数交给排版：max-inline-size 只够两个字一行，于是两字横排、三字 2+1、
    四字 2×2；vertical-align: middle + top 微调让印章和标题视觉对齐。 */
+/* 可选：笔记的「内联标题」（inline title）也做成一级标题那样的双线书牌 + 印章。
+   原来那道蓝色小横条要被内框线顶掉，所以 width/height/background 全部重置。 */
+body.lp-classic-headings .inline-title {
+  position: relative;
+  max-inline-size: none;
+  border: 3px solid var(--lp-ink);
+  border-bottom: 3px solid var(--lp-ink);
+  padding-block: calc(0.34em + 2px) calc(0.34em - 2px);
+  padding-inline: 0.62em;
+  margin-block-end: 1.9em;
+}
+
+body.lp-classic-headings .inline-title::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  inline-size: auto;
+  block-size: auto;
+  background: none;
+  border: 1px solid var(--lp-ink);
+  pointer-events: none;
+}
+
+body.lp-classic-headings.lp-seal .inline-title::after {
+  content: var(--lp-seal-text, "天水");
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-inline-start: 0.55em;
+  padding: 0.14em 0.18em;
+  box-sizing: border-box;
+  inline-size: 2.2em;
+  block-size: 2.2em;
+  vertical-align: middle;
+  position: relative;
+  top: -0.18em;
+  font-family: var(--lp-seal-font, KaiTi, "STKaiti", "楷体", serif);
+  font-size: 0.55em;
+  line-height: 1.1;
+  letter-spacing: 0;
+  text-align: center;
+  word-break: break-all;
+  background: var(--lp-vermilion);
+  color: var(--lp-paper);
+  border: 1px solid color-mix(in srgb, var(--lp-paper) 45%, transparent);
+  box-shadow: 0 0 0 1px var(--lp-vermilion);
+  pointer-events: none;
+}
+
 body.lp-classic-headings.lp-seal .markdown-reading-view .markdown-rendered h1:not(.inline-title)::after,
 body.lp-classic-headings.lp-seal .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-1 > .cm-header-1:not(.cm-formatting)::after {
   content: var(--lp-seal-text, "天水");
