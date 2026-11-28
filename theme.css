@@ -86,6 +86,12 @@ settings:
     type: class-toggle
     default: false
   -
+    id: lp-classic-headings
+    title: 标题 · 古籍样式（书牌 / 鱼尾 / 象鼻）
+    description: 换成古籍版式的标题：一级是一圈双线书牌框，二三级两侧各一枚鱼尾，四五六级是象鼻（细线＋厚墨条）。打开后会顶掉默认的标题装饰；光标停在标题上时整组装饰变朱红。阅读模式与实时预览都生效，移动端也跟随。
+    type: class-toggle
+    default: false
+  -
     id: lp-linen
     title: 纸面 · 布纹
     description: 阅读模式与编辑器的纸面上铺一层亚麻布纹，像印在布纹纸上。
@@ -2029,7 +2035,12 @@ input[type="range"] {
   background: transparent;
 }
 
-body:not(.is-mobile) .markdown-source-view.mod-cm6 .cm-line.cm-active::after {
+/* 引用行、表格单元格、标题行不画这条线：
+   - 引用本来就有核心的朱红线（再加一条就是并排两条，v1.0.35–38 踩过的坑）；
+   - 表格 / 嵌入块里跑的是另一套迷你编辑器，画进去会落进表格格子；
+   - 标题行要给「古籍标题」这类可选样式的右侧鱼尾/象鼻留出 ::after，
+     而且标题本身够显眼，不需要这道边注（古籍样式下装饰会变朱红）。 */
+body:not(.is-mobile) .markdown-source-view.mod-cm6 .cm-line.cm-active:not([class*="HyperMD-quote"]):not([class*="HyperMD-header"])::after {
   content: "";
   position: absolute;
   inset-block: 0.15em;
@@ -2042,13 +2053,7 @@ body:not(.is-mobile) .markdown-source-view.mod-cm6 .cm-line.cm-active::after {
 /* 表格单元格 / 嵌入块里跑的是另一套迷你编辑器（.table-cell-wrapper 里那个
    65px 宽的 .cm-editor），它的 .cm-line 也带 cm-active，边注会画进表格格里。
    这些地方的"当前行"不算修改段落，清掉。 */
-body:not(.is-mobile) .markdown-source-view.mod-cm6 :is(.table-cell-wrapper, .cm-embed-block, .markdown-embed) .cm-line.cm-active::after {
-  content: none;
-}
-
-/* 引用行本来就有核心画的那条朱红竖线，再加一条就是并排两条（老毛病）。
-   引用里的当前行交给引用线本身。 */
-body:not(.is-mobile) .markdown-source-view.mod-cm6 .cm-line.cm-active[class*="HyperMD-quote"]::after {
+body:not(.is-mobile) .markdown-source-view.mod-cm6 :is(.table-cell-wrapper, .cm-embed-block, .markdown-embed) .cm-line.cm-active:not([class*="HyperMD-quote"]):not([class*="HyperMD-header"])::after {
   content: none;
 }
 
@@ -3435,6 +3440,175 @@ body.is-mobile .workspace-drawer .nav-buttons-container::after {
   background-size: auto !important;
   -webkit-mask-image: linear-gradient(to top, #000 0 30%, transparent 100%);
   mask-image: linear-gradient(to top, #000 0 30%, transparent 100%);
+}
+/* -----------------------------------------------------------------------------
+   23 · 古籍标题（可选）：书牌 / 鱼尾 / 象鼻
+   -------------------------------------------------------------------------- */
+/* 用 body.lp-classic-headings 这个开关包起来，默认关，不影响原来的标题装饰。
+   三个形状的来历：
+   · H1 一圈双线框（书牌）：border + 一个 inset 10px 的内框（::before），
+     内框只画边、不填色，纸纹能透过去；
+   · H2/H3 两侧各一枚鱼尾：细线 + 实心尾，尾的朝内一侧挖一个三角口。
+     H3 的两枚离字更远一点（和草图一致）；
+   · H4/H5/H6 象鼻：细线 + 厚墨条 + 细线。
+   形状都是 SVG mask 画的（--lp-mask-tail / --lp-mask-trunk），颜色由
+   background-color 给，所以「光标停在标题上 → 整组换朱红」只要改一个色。
+   几个必须知道的坑：
+   ① 阅读模式的选择器要带 .markdown-reading-view：1180px 那条媒体查询里
+      「H2::before 绝对定位到页边当章节号」优先级更高，不带就压不过它，
+      鱼尾会跑到页边去。
+   ② 实时预览里 .cm-line 末尾有个 <br>，画在行上的 ::after 会被顶到下一行；
+      所以标题行有正文时隐掉那个 br（空标题行保留，免得行高塌掉）。
+   ③ 标题行不画「当前段落」那道朱红竖线（见 05 区），::after 让给右侧装饰；
+      光标停在标题上时改用「整组装饰变朱红」来表示。
+   ④ 形状在 34em 版心上不算大，em 单位保证跟着字号缩放；移动端也跟随。
+   -------------------------------------------------------------------------- */
+
+/* 形状用 mask 画：颜色由 background-color 决定，之后「当前行」整组换朱红只需改一个色。 */
+body.lp-classic-headings {
+  --lp-mask-tail: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2018%2028%22%3E%3Crect%20x%3D%220%22%20y%3D%221%22%20width%3D%221.4%22%20height%3D%2226%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M4.2%200.6H17.2V5.4L8.4%2014L17.2%2022.6V27.4H4.2Z%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E");
+  --lp-mask-trunk: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2028%22%3E%3Crect%20x%3D%220%22%20y%3D%220.6%22%20width%3D%221.3%22%20height%3D%2226.8%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%225.2%22%20y%3D%220.6%22%20width%3D%228.2%22%20height%3D%2226.8%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%2217.4%22%20y%3D%220.6%22%20width%3D%221.3%22%20height%3D%2226.8%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E");
+}
+
+/* —— H1：双线框（书牌） —— */
+body.lp-classic-headings .markdown-reading-view .markdown-rendered h1:not(.inline-title),
+body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-1 {
+  position: relative;
+  border: 2px solid var(--lp-ink);
+  border-bottom: 2px solid var(--lp-ink);
+  padding: 0.3em 0.9em 0.44em;
+  letter-spacing: 0.02em;
+}
+
+body.lp-classic-headings .markdown-reading-view .markdown-rendered h1:not(.inline-title) {
+  margin-block: 2.2em 1.3em;
+}
+
+body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-1 {
+  padding-block: 0.5em 0.66em;
+  margin-block: 0;
+}
+
+body.lp-classic-headings .markdown-reading-view .markdown-rendered h1:not(.inline-title)::before,
+body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-1::before {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border: 1px solid var(--lp-ink);
+  pointer-events: none;
+}
+
+/* —— H2 / H3：鱼尾（左） —— */
+body.lp-classic-headings .markdown-reading-view .markdown-rendered :is(h2, h3)::before,
+body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line:is(.HyperMD-header-2, .HyperMD-header-3)::before {
+  content: "";
+  position: static;
+  inset: auto;
+  display: inline-block;
+  inline-size: 0.74em;
+  block-size: 1.16em;
+  vertical-align: -0.2em;
+  margin-inline-end: 0.42em;
+  background-color: var(--lp-ink);
+  background-image: none;
+  -webkit-mask-image: var(--lp-mask-tail);
+  mask-image: var(--lp-mask-tail);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  transform: none;
+}
+
+/* —— H2 / H3：鱼尾（右，镜像） —— */
+body.lp-classic-headings .markdown-reading-view .markdown-rendered :is(h2, h3)::after,
+body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line:is(.HyperMD-header-2, .HyperMD-header-3)::after {
+  content: "";
+  display: inline-block;
+  inline-size: 0.74em;
+  block-size: 1.16em;
+  vertical-align: -0.2em;
+  margin-inline-start: 0.42em;
+  background-color: var(--lp-ink);
+  -webkit-mask-image: var(--lp-mask-tail);
+  mask-image: var(--lp-mask-tail);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  transform: scaleX(-1);
+}
+
+/* H3 的鱼尾离字更远一点（和草图一致） */
+body.lp-classic-headings .markdown-reading-view .markdown-rendered h3::before,
+body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-3::before {
+  margin-inline-end: 0.9em;
+}
+
+body.lp-classic-headings .markdown-reading-view .markdown-rendered h3::after,
+body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-3::after {
+  margin-inline-start: 0.9em;
+}
+
+/* —— H4 / H5 / H6：象鼻 —— */
+body.lp-classic-headings .markdown-reading-view .markdown-rendered :is(h4, h5, h6)::before,
+body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line:is(.HyperMD-header-4, .HyperMD-header-5, .HyperMD-header-6)::before {
+  content: "";
+  position: static;
+  inset: auto;
+  display: inline-block;
+  inline-size: 0.82em;
+  block-size: 1.18em;
+  vertical-align: -0.2em;
+  margin-inline-end: 0.5em;
+  background-color: var(--lp-ink);
+  -webkit-mask-image: var(--lp-mask-trunk);
+  mask-image: var(--lp-mask-trunk);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  transform: none;
+}
+
+body.lp-classic-headings .markdown-reading-view .markdown-rendered :is(h4, h5, h6)::after,
+body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line:is(.HyperMD-header-4, .HyperMD-header-5, .HyperMD-header-6)::after {
+  content: "";
+  display: inline-block;
+  inline-size: 0.82em;
+  block-size: 1.18em;
+  vertical-align: -0.2em;
+  margin-inline-start: 0.5em;
+  background-color: var(--lp-ink);
+  -webkit-mask-image: var(--lp-mask-trunk);
+  mask-image: var(--lp-mask-trunk);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  transform: scaleX(-1);
+}
+
+/* 实时预览里每个 .cm-line 末尾有个 <br>，行上的 ::after 会被顶到下一行。
+   标题行有正文时隐掉它（空标题行保留，免得行高塌掉）。 */
+body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line[class*="HyperMD-header"]:has(.cm-header) > br {
+  display: none;
+}
+
+/* 光标停在标题上时，整组装饰换成朱红（红竖线不给标题行用，见 05 区）。 */
+body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.cm-active:is(.HyperMD-header-2, .HyperMD-header-3, .HyperMD-header-4, .HyperMD-header-5, .HyperMD-header-6)::before,
+body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.cm-active:is(.HyperMD-header-2, .HyperMD-header-3, .HyperMD-header-4, .HyperMD-header-5, .HyperMD-header-6)::after {
+  background-color: var(--lp-vermilion);
+}
+
+/* —— 关掉原来的标题装饰（书眉线 / 蓝方块 / 菱形 / 页边章节号） —— */
+body.lp-classic-headings .markdown-reading-view .markdown-rendered h2,
+body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-2 {
+  border-bottom: none;
+}
+
+body.lp-classic-headings .markdown-reading-view .markdown-rendered :is(h2, h3)::before {
+  background-image: none;
 }
 
 /* -----------------------------------------------------------------------------
