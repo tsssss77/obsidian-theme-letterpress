@@ -119,6 +119,13 @@ settings:
     type: variable-text
     default: KaiTi
   -
+    id: lp-jade
+    title: 装饰 · 挂一枚佩玉
+    description: 在属性牌记的右上角挂一枚玉佩（绳结 + 玉璧 + 穗子），
+      鼠标移到牌记上时会轻轻摇一下。需要同时开启「标题 · 古籍样式」。
+    type: class-toggle
+    default: false
+  -
     id: lp-linen
     title: 纸面 · 布纹
     description: 阅读模式与编辑器的纸面上铺一层亚麻布纹，像印在布纹纸上。
@@ -1461,13 +1468,24 @@ body.lp-classic-headings .metadata-container {
   margin-block: 0.6em 2.2em;
 }
 
-body.lp-classic-headings .metadata-container::before {
-  content: "";
-  position: absolute;
-  inset: 6px;
-  border: 1px solid var(--lp-ink);           /* 文线：细、同色 */
-  pointer-events: none;
+/* 内框用 outline 画（inset 9px），把 ::before 腾出来给佩玉。 */
+body.lp-classic-headings .metadata-container {
+  outline: 1px solid var(--lp-ink);          /* 文线：细、同色 */
+  outline-offset: -9px;
 }
+
+
+
+@keyframes lp-jade-sway {
+  0%   { transform: rotate(0deg); }
+  22%  { transform: rotate(2.4deg); }
+  44%  { transform: rotate(-1.9deg); }
+  66%  { transform: rotate(1.1deg); }
+  84%  { transform: rotate(-0.5deg); }
+  100% { transform: rotate(0deg); }
+}
+
+
 
 body.lp-classic-headings .metadata-properties-heading {
   margin-block-end: 6px;
@@ -2520,6 +2538,10 @@ body.is-mobile {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  body.lp-classic-headings.lp-jade .inline-title:hover::before {
+    animation: none;
+  }
+
   .markdown-rendered .task-list-item-checkbox,
   .workspace-tab-header,
   .menu-item,
@@ -3617,20 +3639,36 @@ body.lp-classic-headings .inline-title {
   max-inline-size: none;
   border: 3px solid var(--lp-ink);
   border-bottom: 3px solid var(--lp-ink);
-  padding-block: calc(0.34em + 2px) calc(0.34em - 2px);
-  padding-inline: 0.62em;
+  outline: 1px solid var(--lp-ink);
+  outline-offset: -12px;
+  padding-block: calc(0.62em + 2px) calc(0.62em - 2px);
+  padding-inline: 1.05em;
   margin-block-end: 1.9em;
 }
 
-body.lp-classic-headings .inline-title::before {
+/* 可选开关（lp-jade）：标题框右下角挂一枚玉佩，绳子从标题框下沿接出去，
+   玉璧落在下面牌记的上沿，穗子垂在牌记里。鼠标移上去会轻轻摇。 */
+body.lp-classic-headings.lp-jade .inline-title::before {
   content: "";
   position: absolute;
-  inset: 9px;
-  inline-size: auto;
-  block-size: auto;
-  background: none;
-  border: 1px solid var(--lp-ink);
-  pointer-events: none;
+  inset-block-start: calc(100% - 4px);
+  inset-inline-start: auto;
+  inset-inline-end: 44px;
+  background-color: transparent;
+  inline-size: 64px;
+  block-size: 200px;
+  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCAyMTAiIHdpZHRoPSI2NCIgaGVpZ2h0PSIyMTAiPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJqYWRlIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2NmZTNkNiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjAuNDUiIHN0b3AtY29sb3I9IiNhOGM5YjYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjN2ZhOTk0Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cGF0aCBkPSJNMzIgNCBWNDYiIHN0cm9rZT0iIzhlMzMyNyIgc3Ryb2tlLXdpZHRoPSIxLjQiIGZpbGw9Im5vbmUiLz4KICA8cGF0aCBkPSJNMzIgNDYgbDcgOCAtNyA4IC03IC04IHoiIGZpbGw9IiM4ZTMzMjciLz4KICA8cGF0aCBkPSJNMzIgNDYgbDcgOCAtNyA4IC03IC04IHoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZkMjQxOSIgc3Ryb2tlLXdpZHRoPSIwLjYiLz4KICA8Y2lyY2xlIGN4PSIzMiIgY3k9IjYzIiByPSIzLjQiIGZpbGw9IiNhODQwMmYiLz4KICA8Y2lyY2xlIGN4PSIzMiIgY3k9Ijk0IiByPSIxNy42IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjamFkZSkiIHN0cm9rZS13aWR0aD0iMTYuOCIvPgogIDxjaXJjbGUgY3g9IjMyIiBjeT0iOTQiIHI9IjI2LjIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZmOWE4NiIgc3Ryb2tlLXdpZHRoPSIwLjkiIG9wYWNpdHk9IjAuNzUiLz4KICA8Y2lyY2xlIGN4PSIzMiIgY3k9Ijk0IiByPSI4LjciIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZmOWE4NiIgc3Ryb2tlLXdpZHRoPSIwLjkiIG9wYWNpdHk9IjAuNzUiLz4KICA8Y2lyY2xlIGN4PSIzMiIgY3k9Ijk0IiByPSIyMi41IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMC42IiBvcGFjaXR5PSIwLjM1Ii8+CiAgPGNpcmNsZSBjeD0iMzIiIGN5PSIxMjciIHI9IjQuMiIgZmlsbD0iI2E4NDAyZiIvPgogIDxjaXJjbGUgY3g9IjMwLjYiIGN5PSIxMjUuNiIgcj0iMS4xIiBmaWxsPSIjZThiM2E2IiBvcGFjaXR5PSIwLjciLz4KICA8cGF0aCBkPSJNMjYgMTMyIGgxMiBsLTEuNSA2IGgtOSB6IiBmaWxsPSIjOGUzMzI3Ii8+CiAgPGcgc3Ryb2tlPSIjYTg0MDJmIiBzdHJva2Utd2lkdGg9IjEuMTUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+CiAgICA8cGF0aCBkPSJNMjggMTM3IEwyNCAyMDAiLz4KICAgIDxwYXRoIGQ9Ik0zMCAxMzcgTDI3IDIwMyIvPgogICAgPHBhdGggZD0iTTMxLjIgMTM3IEwzMC40IDIwNSIvPgogICAgPHBhdGggZD0iTTMyLjYgMTM3IEwzMi44IDIwNiIvPgogICAgPHBhdGggZD0iTTM0IDEzNyBMMzUuNCAyMDQiLz4KICAgIDxwYXRoIGQ9Ik0zNS40IDEzNyBMMzggMjAxIi8+CiAgICA8cGF0aCBkPSJNMzYuOCAxMzcgTDQxIDE5NyIvPgogIDwvZz4KICA8ZyBzdHJva2U9IiNjOTZhNTUiIHN0cm9rZS13aWR0aD0iMC42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9IjAuNTUiPgogICAgPHBhdGggZD0iTTI5IDEzOCBMMjYgMTk5Ii8+CiAgICA8cGF0aCBkPSJNMzMgMTM4IEwzNCAyMDMiLz4KICAgIDxwYXRoIGQ9Ik0zNSAxMzggTDM4IDE5OSIvPgogIDwvZz4KPC9zdmc+");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  transform-origin: 50% 0;
+  pointer-events: auto;
+  z-index: 3;
+}
+
+
+
+body.lp-classic-headings.lp-jade .inline-title:hover::before {
+  animation: lp-jade-sway 1.5s ease-in-out;
 }
 
 body.lp-classic-headings.lp-seal .inline-title::after {
