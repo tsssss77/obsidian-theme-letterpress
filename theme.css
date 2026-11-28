@@ -1478,14 +1478,14 @@ body.lp-classic-headings .metadata-properties-heading {
 body.lp-classic-headings.lp-seal .metadata-container::after {
   content: var(--lp-seal-text, "天水");
   position: absolute;
-  inset-block-end: -16px;
-  inset-inline-end: -14px;
+  inset-block-end: 10px;
+  inset-inline-end: 12px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-inline-size: 1.2em;
-  max-inline-size: 2.2em;
-  min-block-size: 1.2em;
+  box-sizing: border-box;
+  inline-size: 2.2em;
+  block-size: 2.2em;
   padding: 0.1em 0.14em;
   font-family: var(--lp-seal-font, KaiTi, "STKaiti", "楷体", serif);
   font-size: 21px;
@@ -1497,7 +1497,6 @@ body.lp-classic-headings.lp-seal .metadata-container::after {
   background: var(--lp-vermilion);
   border: 1px solid color-mix(in srgb, var(--lp-paper) 45%, transparent);
   box-shadow: 0 0 0 1px var(--lp-vermilion);
-  transform: rotate(-4deg);
   pointer-events: none;
 }
 
@@ -3619,10 +3618,9 @@ body.lp-classic-headings.lp-seal .markdown-source-view.mod-cm6 .cm-line.HyperMD-
   justify-content: center;
   margin-inline-start: 0.55em;
   padding: 0.14em 0.18em;
-  max-inline-size: 2.2em;
-  min-inline-size: 1.2em;
-  min-block-size: 1.2em;
-  aspect-ratio: 1;
+  box-sizing: border-box;
+  inline-size: 2.2em;
+  block-size: 2.2em;
   vertical-align: middle;
   position: relative;
   top: -0.18em;
