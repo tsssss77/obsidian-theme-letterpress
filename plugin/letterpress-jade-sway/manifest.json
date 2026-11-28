@@ -1,9 +1,9 @@
 {
   "id": "letterpress-jade-sway",
   "name": "Letterpress Jade Sway",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "minAppVersion": "1.6.0",
-  "description": "为 Letterpress 主题挂一枚佩玉：鼠标划过时按方向与速度摆动，离开后继续晃动、逐渐停下。",
+  "description": "为 Letterpress 主题挂一枚佩玉：鼠标划过时按方向与速度摆动（离开后继续晃）；移动端点一下随机摆动。",
   "author": "tsssss77",
   "authorUrl": "https://github.com/tsssss77",
   "isDesktopOnly": false
