@@ -1397,6 +1397,19 @@ body.theme-dark {
   border-radius: 1px;
 }
 
+/* 图片行不能带首行缩进：正文首行缩进 2em，而「整行宽」的图片嵌入
+   是行内盒，宽度加上缩进就超过行宽，于是整个被挤到下一行——
+   看起来就是「图片上面多出一行空白」，图顶比左边的竖线低一截。 */
+/* 注意特异性：下面那条缩进规则是 0-5-0，
+   所以这里必须把 :not([class*="HyperMD"]):not(.cm-hmd-frontmatter) 一样抵上去才能压过它。 */
+.markdown-source-view.mod-cm6 .cm-line:not([class*="HyperMD"]):not(.cm-hmd-frontmatter):has(.image-embed) {
+  text-indent: 0;
+}
+
+.markdown-rendered p:has(.image-embed) {
+  text-indent: 0;
+}
+
 .markdown-rendered .image-embed img:hover {
   border-color: var(--lp-rule-strong);
 }
