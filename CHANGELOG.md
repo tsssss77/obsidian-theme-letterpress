@@ -7,11 +7,38 @@
 ## 怎么接手
 
 1. 先读 `theme.css` 顶部的 `@settings` 区块（Style Settings 开关）和 `01 色板` / `02 语义变量`，所有颜色都应走 `--lp-*` 变量，浅深色各定义一遍。
-2. 改完跑回归：`node .workbuddy/verify-theme.cjs`（需要本机 Edge/Chrome；可用 `LETTERPRESS_BROWSER` 指定路径）。脚本把 `theme.css` 注入一份模拟 Obsidian DOM 的样张，读取 `getComputedStyle` + `getBoundingClientRect()` 做 **52 项断言**；样张里注入了核心的表格 widget 布局、引用竖线、以及**列表缩进（`--list-indent-editing` / `.cm-formatting-list-*` padding / `.cm-line{padding:0}`）** 规则（故意放在主题之后，逼选择器写得够长），在 probe 里动态模拟**本库真实启用的 CSS 片段与 Style Settings 配置**（v1.0.41），并按核心 r3 算法模拟**列表行内悬挂缩进**（v1.0.43）。**连续六轮的教训：样张里缺了什么真机有的东西，断言就会全绿但白测**——尤其别漏「加载顺序更靠后 / 优先级更高 / 行内样式」这一类干扰；加新功能时先补真机机制，断言尽量量真实渲染位置而不是只读取声明值。v1.0.45 起列表断言改为按上下文分场景：正文带出的一级圆点必须与段首同 x、标题后 / 后续 / 隔空行的必须回到核心左缘、两级必须递进；同时审计「改列表左侧几何的规则只能有一条 `+` 链且只设前缀变量」。不再断言某个具体 px 值，也不再用「所有圆点同一条左缘」。探针有 try/catch 错误上报；注意 probe 是模板字符串，**别在其中写含 `\(` 之类反斜杠的正则**（会被吞掉导致整个探针脚本语法错误）。
+2. 改完跑回归：`node .workbuddy/verify-theme.cjs`（需要本机 Edge/Chrome；可用 `LETTERPRESS_BROWSER` 指定路径）。脚本把 `theme.css` 注入一份模拟 Obsidian DOM 的样张，读取 `getComputedStyle` + `getBoundingClientRect()` 做 **55 项断言**；样张里注入了核心的表格 widget 布局、引用竖线、以及**列表缩进（`--list-indent-editing` / `.cm-formatting-list-*` padding / `.cm-line{padding:0}`）** 规则（故意放在主题之后，逼选择器写得够长），在 probe 里动态模拟**本库真实启用的 CSS 片段与 Style Settings 配置**（v1.0.41），并按核心 r3 算法模拟**列表行内悬挂缩进**（v1.0.43）。**连续六轮的教训：样张里缺了什么真机有的东西，断言就会全绿但白测**——尤其别漏「加载顺序更靠后 / 优先级更高 / 行内样式」这一类干扰；加新功能时先补真机机制，断言尽量量真实渲染位置而不是只读取声明值。v1.0.45 起列表断言改为按上下文分场景：正文带出的一级圆点必须与段首同 x、标题后 / 后续 / 隔空行的必须回到核心左缘、两级必须递进；同时审计「改列表左侧几何的规则只能有一条 `+` 链且只设前缀变量」。不再断言某个具体 px 值，也不再用「所有圆点同一条左缘」。探针有 try/catch 错误上报；注意 probe 是模板字符串，**别在其中写含 `\(` 之类反斜杠的正则**（会被吞掉导致整个探针脚本语法错误）。
 3. 侧栏宽度同步依赖可选插件 `.workbuddy/sidebar-sync/`（源码），本库已装到 `.obsidian/plugins/letterpress-sidebar-sync/`。**主题分发给别人时不会附带它**，CSS 会自动回退到 Style Settings 里的宽度。
 4. 本库真机环境比样张多四类东西，排查「没生效」时先查它们：`.obsidian/snippets/两端对齐.css`（含 `padding-left:1.2em !important`）、`.obsidian/plugins/obsidian-style-settings/data.json`（`lp-paragraph-space: true` 等）、另外三个启用片段、以及**核心写入的列表行内悬挂缩进**（v1.0.43 确认真机 51px 来自 `textIndent=-f / paddingInlineStart=f`）。**核实某个类名或核心行为，一律搜 `D:/obsidian/resources/obsidian.asar`。**
 5. 改动后记得 bump `manifest.json` 的 `version`（当前 **1.0.59**）。
 6. 目视对照仓库根目录的 `Letterpress 样张.md`：引用、标签、链接、列表混排、着重号、脚注、callout、表格居中、纸纹开关各看一遍。无头浏览器测不到 CM6 的软换行折行、真实字体和窗口宽度相关的媒体查询。
+
+---
+
+## v1.0.62 — 2026-11-28
+
+### 古籍标题改版：单鱼尾 + 下鱼尾 + 文武线（按用户第二版草图）
+
+第一版是「双鱼尾 + 象鼻」，用户觉得重了。新版：
+
+| 层级 | 现在 | 上一版 |
+| --- | --- | --- |
+| H1 | 双线书牌框（不变） | 同 |
+| H2 | **左侧一枚上鱼尾**（细线 + 实心尾） | 两侧双鱼尾 |
+| H3 | **左侧一枚下鱼尾**：同一枚形状整体 `rotate(180deg)`，细线转到字这一侧、鱼尾朝下 | 两侧双鱼尾（只是间距不同） |
+| H4–H6 | **文武线**：外粗（武）内细（文）两组竖线，只有左右、上下不封口，**铺满整行**（和 H1 一样贴版心两缘） | 两侧象鼻（紧贴文字） |
+
+顺带简化掉两处实现：
+
+- 上一版为了把右侧鱼尾塞进实时预览，要隐掉 `.cm-line` 末尾的 `<br>`（不然 `::after`
+  会被顶到下一行）。新版只用 `::before`（左侧装饰）+ 背景渐变（文武线），
+  **`<br>` hack 整段删掉**——少一个和编辑器抢 DOM 的隐患。
+- 文武线用 `background-image` 的两条渐变画（`to right` / `to left` 各一条），
+  只画在行两缘、不占布局；配 `padding-inline` 把正文让开。阅读视图与编辑器同一套。
+- 装饰颜色统一走 `--lp-cl-mark`（默认 `--lp-ink`），标题行 `cm-active` 时只改这一个变量
+  → 整组装饰（含文武线）一起变朱红，规则从三条并成一条。
+
+回归：断言按新方案改（单鱼尾 / H3 旋转 / 文武线渐变 / 当前标题变朱红都单独一条），**55/55 PASS**。
 
 ---
 
