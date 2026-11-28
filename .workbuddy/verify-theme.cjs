@@ -412,6 +412,8 @@ document.body.classList.remove("lp-linen");
 // 引用行、表格单元格里不重复画（引用本来就有核心的朱红线）。
 out.activeLineBg = s("lp-active").backgroundColor;
 out.activeMark = [s("lp-active", "::after").content, s("lp-active", "::after").width, s("lp-active", "::after").backgroundColor];
+out.activeUnderline = [s("lp-active").textDecorationLine, s("lp-active").textDecorationThickness, s("lp-active").textDecorationColor, s("lp-active").textUnderlineOffset];
+out.activeUnderlineOther = [s("lp-active-quote").textDecorationLine, s("cellline").textDecorationLine];
 out.activeMarkLeft = s("lp-active", "::after").insetInlineStart;
 out.activeQuoteMark = s("lp-active-quote", "::after").content;
 out.activeCellMark = s("cellline", "::after").content;
@@ -556,8 +558,8 @@ const html = [
     "图片行不带首行缩进（整行宽图不会被挤到下一行）": out.imgIndent[0] === "0px" && out.imgIndent[1] === "0px",
     "脚注上标 / 定义行 / 不缩进": parseFloat(out.footnote[0]) > 0 && out.footnote[1] === "14.4px" && out.footnote[2] === "1px" && out.footnote[3] === "0px",
     "关闭纸纹不误伤布纹": out.linen === true && out.noTexture === "none",
-    "当前段落不铺色带、左缘一道朱红 2px": out.activeLineBg === "rgba(0, 0, 0, 0)" && out.activeMark[0] === '""' && out.activeMark[1] === "2px" && out.activeMark[2] === "rgb(176, 58, 44)",
-    "当前段落竖线固定在 -10px（武线列）": out.activeMarkLeft === "-10px",
+    "当前段落改为文字下划线（1px 朱红）": out.activeLineBg === "rgba(0, 0, 0, 0)" && out.activeMark[0] === "none" && out.activeUnderline[0] === "underline" && parseFloat(out.activeUnderline[1]) <= 1.5 && parseFloat(out.activeUnderline[3]) > 0,
+    "下划线颜色是朱红调、引用与表格里的当前行不加下划线": (String(out.activeUnderline[2]).includes("0.690196") || String(out.activeUnderline[2]).includes("176, 58, 44")) && String(out.activeUnderline[2]).includes("/") && out.activeUnderlineOther[0] === "none" && out.activeUnderlineOther[1] === "none",
     "引用 / 表格单元格里的当前行不重复画线": out.activeQuoteMark === "none" && out.activeCellMark === "none",
     "标题行不画当前段落竖线（::after 留给右侧装饰）": out.activeHeadingMark[0] === "none",
     "古籍标题：H1 是外粗内细双线框": out.classicH1[0] === "3px" && out.classicH1[1] === "1px",
