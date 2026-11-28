@@ -3474,6 +3474,15 @@ body.is-mobile .workspace-drawer .nav-buttons-container::after {
       改成整组装饰变朱红。
    -------------------------------------------------------------------------- */
 
+/* 把印文注册成 <string> 类型：Style Settings 里如果忘了打英文双引号，
+   声明会解析失败、退回初始值「天水」，印章不会整个消失。
+   这是 CSS 里唯一能把"用户填的裸文本"兜住的写法：content 只吃字符串。 */
+@property --lp-seal-text {
+  syntax: "<string>";
+  inherits: true;
+  initial-value: "天水";
+}
+
 body.lp-classic-headings {
   --lp-cl-mark: var(--lp-ink);
 }
@@ -3487,6 +3496,7 @@ body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.cm-active[class*
 body.lp-classic-headings .markdown-reading-view .markdown-rendered h1:not(.inline-title),
 body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-1 {
   position: relative;
+  max-inline-size: none;
   border: 3px solid var(--lp-cl-mark);
   padding: 0.32em 0.9em 0.48em;
   letter-spacing: 0.02em;
@@ -3524,6 +3534,8 @@ body.lp-classic-headings.lp-seal .markdown-source-view.mod-cm6 .cm-line.HyperMD-
   margin-inline-start: 0.55em;
   padding: 0.14em 0.18em;
   max-inline-size: 2.6em;
+  min-inline-size: 1.2em;
+  min-block-size: 1.2em;
   aspect-ratio: 1;
   vertical-align: 0.16em;
   font-family: var(--lp-seal-font, KaiTi, "STKaiti", "楷体", serif);
@@ -3543,6 +3555,7 @@ body.lp-classic-headings.lp-seal .markdown-source-view.mod-cm6 .cm-line.HyperMD-
 body.lp-classic-headings .markdown-reading-view .markdown-rendered :is(h2, h3, h4, h5, h6),
 body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line:is(.HyperMD-header-2, .HyperMD-header-3, .HyperMD-header-4, .HyperMD-header-5, .HyperMD-header-6) {
   position: relative;
+  max-inline-size: none;
   border: 1.5px solid var(--lp-cl-mark);
   padding-inline: 0.7em;
   padding-block: 0.2em 0.3em;
@@ -3555,20 +3568,25 @@ body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line:is(.HyperMD-head
 body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line:is(.HyperMD-header-2, .HyperMD-header-3, .HyperMD-header-4, .HyperMD-header-5, .HyperMD-header-6)::after {
   content: "";
   position: absolute;
-  inset-block: -0.12em;
+  /* 固定 px 而不是 em：各级字号不同，em 会让两端的武线错开、看着歪 */
+  inset-block: -3px;
   inline-size: 3px;
+  /* 清掉核心旧标题标记（H2 小方块 / H3 菱形）留下的高度、字号与旋转 */
+  block-size: auto;
+  margin: 0;
+  transform: none;
   background: var(--lp-cl-mark);
   pointer-events: none;
 }
 
 body.lp-classic-headings .markdown-reading-view .markdown-rendered :is(h2, h3, h4, h5, h6)::before,
 body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line:is(.HyperMD-header-2, .HyperMD-header-3, .HyperMD-header-4, .HyperMD-header-5, .HyperMD-header-6)::before {
-  inset-inline-start: -0.42em;
+  inset-inline-start: -10px;
 }
 
 body.lp-classic-headings .markdown-reading-view .markdown-rendered :is(h2, h3, h4, h5, h6)::after,
 body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line:is(.HyperMD-header-2, .HyperMD-header-3, .HyperMD-header-4, .HyperMD-header-5, .HyperMD-header-6)::after {
-  inset-inline-end: -0.42em;
+  inset-inline-end: -10px;
 }
 
 /* 清掉上一版的鱼尾 / 象鼻残留 */

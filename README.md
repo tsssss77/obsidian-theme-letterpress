@@ -155,7 +155,7 @@ body.theme-dark  { --lp-ink-blue: #8fb6cb; --lp-vermilion: #e0796a; }
 
 ## 开发 / 回归检查
 
-`.workbuddy/verify-theme.cjs` 是一个不启动 Obsidian 的回归脚本：把 `theme.css` 注入一份模拟 Obsidian DOM 的样张，用无头浏览器（Edge 或 Chrome）读取计算样式与元素坐标，跑 **53 条断言**（首行缩进、列表几何、引用、callout、表格、标签双框、开关行为等）。
+`.workbuddy/verify-theme.cjs` 是一个不启动 Obsidian 的回归脚本：把 `theme.css` 注入一份模拟 Obsidian DOM 的样张，用无头浏览器（Edge 或 Chrome）读取计算样式与元素坐标，跑 **54 条断言**（首行缩进、列表几何、引用、callout、表格、标签双框、开关行为等）。
 
 ```bash
 node .workbuddy/verify-theme.cjs
