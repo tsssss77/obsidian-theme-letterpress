@@ -1451,6 +1451,54 @@ body.theme-dark {
   padding-block-end: 0.5em;
 }
 
+/* 古籍样式下：属性区做成「牌记」（外粗武线 + 内细文线），
+   和一级标题的书牌框、H2 的文武线同一套语言。 */
+body.lp-classic-headings .metadata-container {
+  position: relative;
+  border: 3px solid var(--lp-ink);          /* 武线：粗、墨色 */
+  padding-block: 14px 12px;
+  padding-inline: 20px;
+  margin-block: 0.6em 2.2em;
+}
+
+body.lp-classic-headings .metadata-container::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid var(--lp-ink);           /* 文线：细、同色 */
+  pointer-events: none;
+}
+
+body.lp-classic-headings .metadata-properties-heading {
+  margin-block-end: 6px;
+}
+
+/* 牌记右下角补一枚小朱印（跟着「印章」开关一起出现），
+   印文／字体沿用一级标题那套变量，不另设。 */
+body.lp-classic-headings.lp-seal .metadata-container::after {
+  content: var(--lp-seal-text, "天水");
+  position: absolute;
+  inset-block-end: 10px;
+  inset-inline-end: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 30px;
+  block-size: 30px;
+  padding: 2px;
+  font-family: var(--lp-seal-font, KaiTi, "STKaiti", "楷体", serif);
+  font-size: 11px;
+  line-height: 1.05;
+  letter-spacing: 0;
+  text-align: center;
+  word-break: break-all;
+  color: var(--lp-paper);
+  background: var(--lp-vermilion);
+  border: 1px solid color-mix(in srgb, var(--lp-paper) 45%, transparent);
+  box-shadow: 0 0 0 1px var(--lp-vermilion);
+  pointer-events: none;
+}
+
 .metadata-properties-heading {
   font-size: 12px;
   letter-spacing: 0.1em;
