@@ -408,13 +408,13 @@ out.activeHeadingMark = [s("lp-active-h2", "::after").content, s("lp-active-h2",
 // 古籍标题（v1.0.63）：H1 书牌双线框 + 可选印章；H2–H6 文武线框；当前标题变朱红
 document.body.classList.add("lp-classic-headings");
 out.classicH1 = [s("r-h1").borderTopWidth, s("r-h1", "::before").borderTopWidth];
-out.classicH2 = [s("r-head").borderTopWidth, s("r-head").borderTopColor, s("r-head", "::before").position, s("r-head", "::before").height];
+out.classicH2 = [s("r-head").borderBottomWidth, s("r-head").borderBottomColor, s("r-head", "::before").position, s("r-head", "::before").height, s("r-head", "::before").insetBlockEnd];
 out.classicH3 = [s("r-h3", "::before").width, s("r-h3", "::before").backgroundColor, /matrix|rotate/.test(s("r-h3", "::before").transform)];
 out.classicH3Line = [s("r-h3").borderBottomWidth, s("r-h3").borderBottomColor, s("r-h3").paddingBottom];
-out.classicH4 = [s("r-h4", "::before").width, s("r-h4", "::before").left];
+out.classicH4 = [s("r-h4", "::before").width, s("r-h4", "::before").backgroundColor, /matrix|rotate/.test(s("r-h4", "::before").transform)];
 out.classicH5 = [s("r-h5", "::before").width, s("r-h5", "::before").backgroundColor];
 out.classicH6 = s("r-h6", "::before").content;
-out.classicTint = [s("lp-active-h2").borderTopColor, s("r-head").borderTopColor];
+out.classicTint = [s("lp-active-h2").borderBottomColor, s("r-head").borderBottomColor];
 document.body.classList.add("lp-seal");
 document.body.style.setProperty("--lp-seal-text", '"天水"');
 out.classicSeal = [s("lp-h1text", "::after").content, s("lp-h1text", "::after").backgroundColor, s("lp-h1text", "::after").display, s("lp-h1text", "::after").aspectRatio];
@@ -539,10 +539,9 @@ const html = [
     "引用 / 表格单元格里的当前行不重复画线": out.activeQuoteMark === "none" && out.activeCellMark === "none",
     "标题行不画当前段落竖线（::after 留给右侧装饰）": out.activeHeadingMark[0] === "none",
     "古籍标题：H1 是外粗内细双线框": out.classicH1[0] === "3px" && out.classicH1[1] === "1px",
-    "古籍标题：H2 是文武线（外武 3px + 内文 1px）": out.classicH2[0] === "3px" && out.classicH2[2] === "absolute" && parseFloat(out.classicH2[3]) <= 1.5,
+    "古籍标题：H2 文武线在标题下方（下武 3px + 上文 1px）": parseFloat(out.classicH2[0]) >= 2.5 && out.classicH2[2] === "absolute" && parseFloat(out.classicH2[3]) <= 1.5,
     "古籍标题：H3 是朱红菱形题花": parseFloat(out.classicH3[0]) >= 6 && out.classicH3[1] === "rgb(176, 58, 44)" && out.classicH3[2] === true,
-    "古籍标题：H3 下面补一道文线（细、铺满行）": parseFloat(out.classicH3Line[0]) >= 0.9 && out.classicH3Line[1] === "rgb(31, 32, 25)" && parseFloat(out.classicH3Line[2]) > 0,
-    "古籍标题：H4 是 3px 武线段、落在 -10px 那一列": parseFloat(out.classicH4[0]) >= 3 && out.classicH4[1] === "-10px",
+    "古籍标题：H4 是墨蓝题花": parseFloat(out.classicH4[0]) >= 6 && out.classicH4[1] === "rgb(46, 79, 102)" && out.classicH4[2] === true,
     "古籍标题：H5 是墨色小菱形、H6 无装饰": parseFloat(out.classicH5[0]) >= 5 && out.classicH5[1] === "rgb(31, 32, 25)" && out.classicH6 === "none",
     "古籍标题：当前标题整组变朱红": out.classicTint[0] === "rgb(176, 58, 44)" && out.classicTint[1] === "rgb(31, 32, 25)",
     "古籍标题：印章按开关出现、朱红底、方形按字数折行": out.classicSeal[0] === '"天水"' && out.classicSeal[1] === "rgb(176, 58, 44)" && out.classicSeal[2] === "inline-flex" && out.classicSeal[3] === "1 / 1",
