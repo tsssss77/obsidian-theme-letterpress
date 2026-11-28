@@ -2594,6 +2594,20 @@ body.lp-hide-indent-guide {
    注意：以后若再想给实时预览引用加样式，别碰 padding-inline-start /
    border-inline-start，也别关核心的 ::before —— 那正是双线的来源。 */
 
+/* 引用线向左收 10px：和标题框的「武线」、以及当前段落那道朱红竖线
+   落在同一条竖线上。只挪线、不挪字：padding 不动，
+   引用文字的位置一点不变。 */
+body .markdown-source-view.mod-cm6.is-live-preview .HyperMD-quote::before {
+  inset-inline-start: -10px;
+}
+
+/* 阅读模式的引用线同样往左 10px：margin 把整块拉出去、
+   padding 补回来，文字位置不变。两个视图看起来才一致。 */
+.markdown-rendered blockquote {
+  margin-inline-start: -10px;
+  padding-inline-start: calc(1.9em + 10px);
+}
+
 /* 引用 / callout 里的列表不做「从属右移」。
    上面那条 3em 是给正文段落对齐用的（正文段首缩进 2em，圆点压在那条线上）；
    引用与 callout 里的正文本身不缩进，再叠 3em 就只是把整个列表推到很远处
