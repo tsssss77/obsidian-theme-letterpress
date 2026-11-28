@@ -430,8 +430,8 @@ out.classicH6 = s("r-h6", "::before").content;
 out.classicTint = [s("lp-active-h2").borderBottomColor, s("r-head").borderBottomColor];
 document.body.classList.add("lp-seal");
 document.body.style.setProperty("--lp-seal-text", '"天水"');
-out.classicSeal = [s("lp-h1text", "::after").content, s("lp-h1text", "::after").backgroundColor, s("lp-h1text", "::after").display, s("lp-h1text", "::after").aspectRatio];
-  out.plaqueSeal = [s("r-meta", "::after").content, s("r-meta", "::after").backgroundColor, s("r-meta", "::after").position, s("r-meta", "::after").fontSize, s("r-meta", "::after").transform];
+out.classicSeal = [s("lp-h1text", "::after").content, s("lp-h1text", "::after").backgroundColor, s("lp-h1text", "::after").display, s("lp-h1text", "::after").width, s("lp-h1text", "::after").height];
+  out.plaqueSeal = [s("r-meta", "::after").content, s("r-meta", "::after").backgroundColor, s("r-meta", "::after").position, s("r-meta", "::after").fontSize, s("r-meta", "::after").transform, s("r-meta", "::after").insetBlockEnd, s("r-meta", "::after").insetInlineEnd];
 // 印章文字忘了打引号：@property 把它当成非法字符串，退回初始值「天水」而不是整个消失
 document.body.style.setProperty("--lp-seal-text", "天水");
 out.classicSealFallback = s("lp-h1text", "::after").content;
@@ -560,11 +560,12 @@ const html = [
     "H2 的文线贴在标题下方（阅读模式不被章节号定位抢走 top）": parseFloat(out.classicH2Before) > 30,
     "属性区做成牌记（外武粗 3px + 内文细 1px）": parseFloat(out.plaqueFrame[0]) >= 2.5 && out.plaqueFrame[1] === "rgb(31, 32, 25)" && parseFloat(out.plaqueFrame[2]) <= 1.5,
     "牌记右下角随印章开关出现小朱印": String(out.plaqueSeal[0]).includes("天水") && out.plaqueSeal[1] === "rgb(176, 58, 44)" && out.plaqueSeal[2] === "absolute",
+    "牌记朱印和 H1 那枚一样大、框内横平竖直（不斜、不出框）": parseFloat(out.plaqueSeal[3]) >= 18 && out.plaqueSeal[4] === "none" && parseFloat(out.plaqueSeal[5]) >= 5 && parseFloat(out.plaqueSeal[6]) >= 5,
     "古籍标题：H3 是朱红菱形题花": parseFloat(out.classicH3[0]) >= 6 && out.classicH3[1] === "rgb(176, 58, 44)" && out.classicH3[2] === true,
     "古籍标题：H4 是墨蓝题花": parseFloat(out.classicH4[0]) >= 6 && out.classicH4[1] === "rgb(46, 79, 102)" && out.classicH4[2] === true,
     "古籍标题：H5 是墨色小菱形、H6 无装饰": parseFloat(out.classicH5[0]) >= 5 && out.classicH5[1] === "rgb(31, 32, 25)" && out.classicH6 === "none",
     "古籍标题：当前标题整组变朱红": out.classicTint[0] === "rgb(176, 58, 44)" && out.classicTint[1] === "rgb(31, 32, 25)",
-    "古籍标题：印章按开关出现、朱红底、方形按字数折行": out.classicSeal[0] === '"天水"' && out.classicSeal[1] === "rgb(176, 58, 44)" && out.classicSeal[2] === "inline-flex" && out.classicSeal[3] === "1 / 1",
+    "古籍标题：印章按开关出现、朱红底、方形按字数折行": out.classicSeal[0] === '"天水"' && out.classicSeal[1] === "rgb(176, 58, 44)" && out.classicSeal[2] === "inline-flex" && Math.abs(parseFloat(out.classicSeal[3]) - parseFloat(out.classicSeal[4])) < 0.5 && parseFloat(out.classicSeal[3]) >= 15,
     "古籍标题：印章文字没带引号也不会整个消失（退回初始值）": out.classicSealFallback === '"天水"',
     "侧栏宽度回退值 320px、把手可见": out.sideFallback[0] === "320px" && out.sideFallback[1] === "320px" && out.sideFallback[2] === "block" && out.sideFallback[3] !== "none",
     "插件变量覆盖左栏、右栏独立": out.sideSynced[0] === "312px" && out.sideSynced[1] === "320px",
