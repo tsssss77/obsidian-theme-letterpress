@@ -106,7 +106,7 @@ settings:
   -
     id: lp-seal-font
     title: 古籍标题 · 印章字体
-    description: 填一个字体名（多项用逗号隔开，带引号），例如 "华文行楷" 或 "KaiTi", serif。留空就用界面字体；装了篆体字的话填进来最像印章。
+    description: 填字体的家族名（不是文件名，也不带括号里的 "(TrueType)"），中文名建议带英文双引号，例如 "峄山碑篆体" 或 "KaiTi"；多个候选用逗号隔开。留空用界面字体。新装的字体要彻底退出 Obsidian 再打开才能用；填了没变化就是没认到，可先填 KaiTi 验证通路。
     type: variable-text
     default: KaiTi
   -
