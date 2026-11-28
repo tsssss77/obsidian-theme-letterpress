@@ -31,6 +31,9 @@ body.lp-classic-headings .inline-title::before {
   transform-origin: 50% 0;             /* 以绳圈顶端为轴心 */
   pointer-events: auto;                /* 鼠标能碰到它，:hover 才会触发 */
   z-index: 3;
+  /* 鼠标离开时，动画会被移除：这句 transition 让 transform 从"当前摆到的角度"
+     平滑回到 0，看起来像余摆收住，而不是瞬间弹回去。 */
+  transition: transform 0.45s cubic-bezier(0.25, 0.8, 0.35, 1);
 }
 
 /* 阻尼摆动：一开始摆得大，后面越来越小，像被手指拨了一下。
