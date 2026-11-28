@@ -2117,37 +2117,32 @@ input[type="range"] {
   color: var(--lp-ink-soft);
 }
 
-/* —— 编辑器细节：朱红笔尖、当前段落的朱红边注 ——
-   当前段落不再整段铺色：LP 里一个段落就是一整条 .cm-line，铺 3% 墨色等于
-   横贯版心的一条灰带，看着像影子。改成在段落左缘画一道 2px 朱红竖线，
-   和引用线同一套语言——「这段正在改」，且色带消失后不再干扰阅读节奏。
-   竖线用绝对定位放到文字左边一点（不让它压到换行后的行首字），
-   高度上下各收一点，免得跟上下段落的线连成一片。 */
+/* —— 编辑器细节：朱红笔尖、当前段落的下划线 ——
+   当前段落原来在左缘画一道 2px 朱红竖线，但正文没有缩进：线画到版心会压到
+   每段第一个字，画到外面 10px 又和引用线/框线错开一列，怎么摆都要解释。
+   改成给这一段文字本身加一道朱红细下划线：跟着字走，换行、缩进、两端对齐
+   全都对得上，也不再和任何竖线抢位置。 */
 .markdown-source-view.mod-cm6 .cm-line.cm-active {
-  position: relative;
   background: transparent;
 }
 
-/* 引用行、表格单元格、标题行不画这条线：
-   - 引用本来就有核心的朱红线（再加一条就是并排两条，v1.0.35–38 踩过的坑）；
-   - 表格 / 嵌入块里跑的是另一套迷你编辑器，画进去会落进表格格子；
-   - 标题行要给「古籍标题」这类可选样式的右侧鱼尾/象鼻留出 ::after，
-     而且标题本身够显眼，不需要这道边注（古籍样式下装饰会变朱红）。 */
-body:not(.is-mobile) .markdown-source-view.mod-cm6 .cm-line.cm-active:not([class*="HyperMD-quote"]):not([class*="HyperMD-header"])::after {
-  content: "";
-  position: absolute;
-  inset-block: 0.15em;
-  inset-inline-start: -10px;
-  inline-size: 2px;
-  background: var(--lp-vermilion);
-  pointer-events: none;
+/* 只给"正文段落行"加下划线：
+   - 引用行本来就有核心那道朱红竖线，再加下划线太吵；
+   - 标题行自己有装饰（古籍样式下整组还会变朱红），不需要；
+   - 代码块、表格单元格、嵌入块、带图片的行都不适合下划线（会画到代码/格子/
+     图片的盒子下面），一律排除。 */
+body .markdown-source-view.mod-cm6 .cm-line.cm-active:not([class*="HyperMD-quote"]):not([class*="HyperMD-header"]):not(.HyperMD-codeblock):not(.cm-hmd-frontmatter):not(:has(.image-embed)):not(.cm-table-widget *) {
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, var(--lp-vermilion) 58%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.26em;
+  text-decoration-skip-ink: auto;
 }
 
-/* 表格单元格 / 嵌入块里跑的是另一套迷你编辑器（.table-cell-wrapper 里那个
-   65px 宽的 .cm-editor），它的 .cm-line 也带 cm-active，边注会画进表格格里。
-   这些地方的"当前行"不算修改段落，清掉。 */
-body:not(.is-mobile) .markdown-source-view.mod-cm6 :is(.table-cell-wrapper, .cm-embed-block, .markdown-embed) .cm-line.cm-active:not([class*="HyperMD-quote"]):not([class*="HyperMD-header"])::after {
-  content: none;
+/* 表格 / 嵌入块里跑的是另一套迷你编辑器，那些 .cm-line 也有 cm-active，
+   下划线会画进格子里；这些地方的"当前行"不算修改段落，清掉。 */
+body .markdown-source-view.mod-cm6 :is(.table-cell-wrapper, .cm-embed-block, .markdown-embed) .cm-line.cm-active {
+  text-decoration-line: none;
 }
 
 .markdown-source-view.mod-cm6 .cm-cursor,
