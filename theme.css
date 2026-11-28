@@ -2884,19 +2884,18 @@ body.lp-table-full-width .markdown-source-view.mod-cm6 .cm-table-widget table {
 .markdown-rendered i,
 .markdown-source-view.mod-cm6.is-live-preview .cm-em:not([class*="cm-formatting"]) {
   font-style: normal;
-  -webkit-text-emphasis: none;
-  text-emphasis: none;
-  background-image: radial-gradient(circle, var(--lp-ink) 0 1.3px, transparent 1.8px);
-  background-size: 1em 1em;
-  background-position: 0 100%;
-  background-repeat: repeat-x;
-  padding-bottom: 0.7em;
+  -webkit-text-emphasis: filled dot var(--lp-ink);
+  text-emphasis: filled dot var(--lp-ink);
+  -webkit-text-emphasis-position: under right;
+  text-emphasis-position: under right;
 }
 
 .markdown-source-view.mod-cm6 .cm-em[class*="cm-formatting"],
 .markdown-source-view.mod-cm6:not(.is-live-preview) .cm-em {
   background-image: none;
   padding-bottom: 0;
+  -webkit-text-emphasis: none;
+  text-emphasis: none;
 }
 /* -----------------------------------------------------------------------------
    13 · 分割线的缩进、移动端的直角
