@@ -1478,16 +1478,17 @@ body.lp-classic-headings .metadata-properties-heading {
 body.lp-classic-headings.lp-seal .metadata-container::after {
   content: var(--lp-seal-text, "天水");
   position: absolute;
-  inset-block-end: 10px;
-  inset-inline-end: 12px;
+  inset-block-end: -16px;
+  inset-inline-end: -14px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  inline-size: 30px;
-  block-size: 30px;
-  padding: 2px;
+  min-inline-size: 1.2em;
+  max-inline-size: 2.2em;
+  min-block-size: 1.2em;
+  padding: 0.1em 0.14em;
   font-family: var(--lp-seal-font, KaiTi, "STKaiti", "楷体", serif);
-  font-size: 11px;
+  font-size: 21px;
   line-height: 1.05;
   letter-spacing: 0;
   text-align: center;
@@ -1496,6 +1497,7 @@ body.lp-classic-headings.lp-seal .metadata-container::after {
   background: var(--lp-vermilion);
   border: 1px solid color-mix(in srgb, var(--lp-paper) 45%, transparent);
   box-shadow: 0 0 0 1px var(--lp-vermilion);
+  transform: rotate(-4deg);
   pointer-events: none;
 }
 
@@ -3579,7 +3581,10 @@ body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-1
   position: relative;
   max-inline-size: none;
   border: 3px solid var(--lp-cl-mark);
-  padding: 0.32em 0.9em 0.48em;
+  /* 上下对称之外再微调 2px：汉字墨迹重心比行盒中线略偏上，
+     不调的话标题看着在框里偏高（阅读模式尤其明显）。 */
+  padding-block: calc(0.4em + 2px) calc(0.4em - 2px);
+  padding-inline: 0.9em;
   letter-spacing: 0.02em;
 }
 
@@ -3588,7 +3593,7 @@ body.lp-classic-headings .markdown-reading-view .markdown-rendered h1:not(.inlin
 }
 
 body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-1 {
-  padding-block: 0.52em 0.68em;
+  padding-block: 0.6em;
   margin-block: 0;
 }
 
@@ -3652,6 +3657,7 @@ body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-2
   position: absolute;
   inset-inline: 0;
   inset-block-end: 5px;
+  inset-block-start: auto;
   inline-size: auto;
   block-size: 1px;
   background: var(--lp-cl-mark);
