@@ -7,11 +7,50 @@
 ## 怎么接手
 
 1. 先读 `theme.css` 顶部的 `@settings` 区块（Style Settings 开关）和 `01 色板` / `02 语义变量`，所有颜色都应走 `--lp-*` 变量，浅深色各定义一遍。
-2. 改完跑回归：`node .workbuddy/verify-theme.cjs`（需要本机 Edge/Chrome；可用 `LETTERPRESS_BROWSER` 指定路径）。脚本把 `theme.css` 注入一份模拟 Obsidian DOM 的样张，读取 `getComputedStyle` + `getBoundingClientRect()` 做 **49 项断言**；样张里注入了核心的表格 widget 布局、引用竖线、以及**列表缩进（`--list-indent-editing` / `.cm-formatting-list-*` padding / `.cm-line{padding:0}`）** 规则（故意放在主题之后，逼选择器写得够长），在 probe 里动态模拟**本库真实启用的 CSS 片段与 Style Settings 配置**（v1.0.41），并按核心 r3 算法模拟**列表行内悬挂缩进**（v1.0.43）。**连续六轮的教训：样张里缺了什么真机有的东西，断言就会全绿但白测**——尤其别漏「加载顺序更靠后 / 优先级更高 / 行内样式」这一类干扰；加新功能时先补真机机制，断言尽量量真实渲染位置而不是只读取声明值。v1.0.45 起列表断言改为按上下文分场景：正文带出的一级圆点必须与段首同 x、标题后 / 后续 / 隔空行的必须回到核心左缘、两级必须递进；同时审计「改列表左侧几何的规则只能有一条 `+` 链且只设前缀变量」。不再断言某个具体 px 值，也不再用「所有圆点同一条左缘」。探针有 try/catch 错误上报；注意 probe 是模板字符串，**别在其中写含 `\(` 之类反斜杠的正则**（会被吞掉导致整个探针脚本语法错误）。
+2. 改完跑回归：`node .workbuddy/verify-theme.cjs`（需要本机 Edge/Chrome；可用 `LETTERPRESS_BROWSER` 指定路径）。脚本把 `theme.css` 注入一份模拟 Obsidian DOM 的样张，读取 `getComputedStyle` + `getBoundingClientRect()` 做 **52 项断言**；样张里注入了核心的表格 widget 布局、引用竖线、以及**列表缩进（`--list-indent-editing` / `.cm-formatting-list-*` padding / `.cm-line{padding:0}`）** 规则（故意放在主题之后，逼选择器写得够长），在 probe 里动态模拟**本库真实启用的 CSS 片段与 Style Settings 配置**（v1.0.41），并按核心 r3 算法模拟**列表行内悬挂缩进**（v1.0.43）。**连续六轮的教训：样张里缺了什么真机有的东西，断言就会全绿但白测**——尤其别漏「加载顺序更靠后 / 优先级更高 / 行内样式」这一类干扰；加新功能时先补真机机制，断言尽量量真实渲染位置而不是只读取声明值。v1.0.45 起列表断言改为按上下文分场景：正文带出的一级圆点必须与段首同 x、标题后 / 后续 / 隔空行的必须回到核心左缘、两级必须递进；同时审计「改列表左侧几何的规则只能有一条 `+` 链且只设前缀变量」。不再断言某个具体 px 值，也不再用「所有圆点同一条左缘」。探针有 try/catch 错误上报；注意 probe 是模板字符串，**别在其中写含 `\(` 之类反斜杠的正则**（会被吞掉导致整个探针脚本语法错误）。
 3. 侧栏宽度同步依赖可选插件 `.workbuddy/sidebar-sync/`（源码），本库已装到 `.obsidian/plugins/letterpress-sidebar-sync/`。**主题分发给别人时不会附带它**，CSS 会自动回退到 Style Settings 里的宽度。
 4. 本库真机环境比样张多四类东西，排查「没生效」时先查它们：`.obsidian/snippets/两端对齐.css`（含 `padding-left:1.2em !important`）、`.obsidian/plugins/obsidian-style-settings/data.json`（`lp-paragraph-space: true` 等）、另外三个启用片段、以及**核心写入的列表行内悬挂缩进**（v1.0.43 确认真机 51px 来自 `textIndent=-f / paddingInlineStart=f`）。**核实某个类名或核心行为，一律搜 `D:/obsidian/resources/obsidian.asar`。**
 5. 改动后记得 bump `manifest.json` 的 `version`（当前 **1.0.59**）。
 6. 目视对照仓库根目录的 `Letterpress 样张.md`：引用、标签、链接、列表混排、着重号、脚注、callout、表格居中、纸纹开关各看一遍。无头浏览器测不到 CM6 的软换行折行、真实字体和窗口宽度相关的媒体查询。
+
+---
+
+## v1.0.61 — 2026-11-28
+
+### 新增可选：「古籍标题」——书牌 / 鱼尾 / 象鼻（Style Settings 里开关，默认关）
+
+用户翻了古籍，想试试把标题做成书里的样子。结论：**纯 CSS 能写**，难点不在
+画形状，而在两个编辑器层面的坑。实现放在 `body.lp-classic-headings` 这个开关下，
+打开后顶掉原来的标题装饰（书眉线 / 蓝方块 / 菱形），阅读模式与实时预览都生效。
+
+| 层级 | 装饰 | 做法 |
+| --- | --- | --- |
+| H1 | 双线书牌框 | `border: 2px` + 一个 `inset: 10px` 的 1px 内框（`::before`，只画边不填色，纸纹透得过去） |
+| H2 / H3 | 两侧鱼尾 | 细线 + 实心尾、尾的朝内一侧挖三角口；H3 的两枚离字更远 |
+| H4–H6 | 两侧象鼻 | 细线 + 厚墨条 + 细线 |
+
+形状用 **SVG mask** 画（`--lp-mask-tail` / `--lp-mask-trunk` 两个 data URI），
+颜色交给 `background-color`——所以「光标停在标题上 → 整组装饰变朱红」只要一条规则。
+两侧都用 `::before` / `::after`，H2–H6 用同一个形状、右侧加 `scaleX(-1)` 镜像。
+
+三个必须记下来的坑：
+
+1. **阅读模式要带 `.markdown-reading-view`**：1180px 那条媒体查询里
+   「H2::before 绝对定位到页边当章节号」的优先级是 0-2-1，主题若只写
+   `.markdown-rendered h2::before`（0-1-1）就压不过它——鱼尾会跑到页边去。
+   选择器加一层 `.markdown-reading-view`（0-2-2）才赢。第一版就是这样：
+   页边一枚鱼尾、字前面空一大块。
+2. **实时预览里 `.cm-line` 末尾有个 `<br>`**：画在行上的 `::after` 会被顶到
+   *下一行*（标题行高直接翻倍）。解法是 `.cm-line[class*="HyperMD-header"]:has(.cm-header) > br { display: none }`
+   —— 只隐有正文的标题行，空标题行的 `<br>` 留着保行高。
+3. **标题行的 `::after` 被「当前段落」那道朱红竖线占着**（v1.0.60）：两条规则
+   会合并声明，正在编辑的标题会掉右侧装饰。所以 v1.0.60 那条边注改成
+   `:not([class*="HyperMD-header"])`（标题行不画红竖线），标题的「正在编辑」
+   改由**整组装饰变朱红**表示——比页边一条红线更贴合这套样式。
+   表格 / 嵌入块里的排除规则同步把 `:not()` 链补全，否则优先级掉到边注之下。
+
+回归：样张补一个 H1，断言改 1 条、加 3 条（标题行不画红竖线；H2 用 mask 画鱼尾；
+H1 是双线框；当前标题装饰变朱红），**52/52 PASS**。
 
 ---
 
