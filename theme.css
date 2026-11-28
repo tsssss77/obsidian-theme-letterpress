@@ -3535,11 +3535,17 @@ body.lp-classic-headings.lp-seal .markdown-source-view.mod-cm6 .cm-line.HyperMD-
   justify-content: center;
   margin-inline-start: 0.55em;
   padding: 0.14em 0.18em;
-  max-inline-size: 2.6em;
+  /* 每行只放两个字：上限必须小于「三字宽」。
+     篆体这类字体的字身比 1em 窄（实测约 0.86em），写 2.6em 时三个字正好挤进一行，
+     于是四字印变成"上三下一"、三字印变成一字一行——这里压到 2.2em，
+     0.86~1.05em 的字身都只能排两个字。 */
+  max-inline-size: 2.2em;
   min-inline-size: 1.2em;
   min-block-size: 1.2em;
   aspect-ratio: 1;
-  vertical-align: 0.16em;
+  /* 用 middle 而不是固定 em：印章可能是一行（2 字）或两行（3/4 字），
+     盒高不一样，固定偏移会把两行印压到标题基线以下。 */
+  vertical-align: middle;
   font-family: var(--lp-seal-font, KaiTi, "STKaiti", "楷体", serif);
   font-size: 0.55em;
   line-height: 1.1;
