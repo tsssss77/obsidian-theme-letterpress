@@ -3544,8 +3544,12 @@ body.lp-classic-headings.lp-seal .markdown-source-view.mod-cm6 .cm-line.HyperMD-
   min-block-size: 1.2em;
   aspect-ratio: 1;
   /* 用 middle 而不是固定 em：印章可能是一行（2 字）或两行（3/4 字），
-     盒高不一样，固定偏移会把两行印压到标题基线以下。 */
+     盒高不一样，固定偏移会把两行印压到标题基线以下。
+     再往上提一点点配平：中日文汉字墨迹的重心比"盒子中线"略偏上，
+     只靠 middle 看着还是低一丁点。 */
   vertical-align: middle;
+  position: relative;
+  top: -0.18em;
   font-family: var(--lp-seal-font, KaiTi, "STKaiti", "楷体", serif);
   font-size: 0.55em;
   line-height: 1.1;
