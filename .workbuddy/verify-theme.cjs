@@ -55,6 +55,7 @@ if (!browser) {
 const dom = [
   '<div class="markdown-reading-view"><div class="markdown-preview-view"><div class="markdown-rendered">',
   '  <p id="r-normal">正文</p>',
+  '  <p id="r-imgp"><span class="image-embed"><img id="r-img" alt=""></span></p>',
   '  <p id="r-tag"><a class="tag" href="#tag">#标签</a></p>',
   '  <p><a class="external-link" id="r-ext" href="https://example.com">官网</a></p>',
   '  <h2 id="r-head">清单</h2>',
@@ -106,6 +107,7 @@ const dom = [
   '  <div class="cm-line"><a class="cm-hmd-footnote"><span id="fnnum" class="cm-underline">1</span></a></div>',
   '  <div id="fndef" class="cm-line HyperMD-footnote">脚注定义</div>',
   '  <div class="cm-line"><div class="cm-table-widget" id="lp-widget"><div class="table-wrapper" id="lp-wrapper"><table><thead><tr><th id="lp-th">人物</th></tr></thead><tbody><tr><td id="lp-td">校对者</td></tr></tbody></table></div></div></div>',
+  '  <div class="cm-line" id="lp-imgline"><div class="image-embed" id="lp-img"></div></div>',
 '  <div class="cm-line"><div class="cm-table-widget"><div class="table-cell-wrapper"><div id="cellline" class="cm-line cm-active">单元格文字</div></div></div></div>',
 '  <div id="lp-h1" class="cm-line HyperMD-header HyperMD-header-1"><span id="lp-h1text" class="cm-header cm-header-1">一级</span></div>',
 '  <div id="lp-h3" class="cm-line HyperMD-header HyperMD-header-3">三级</div>',
@@ -233,6 +235,7 @@ const out = {
   links: [s("intext").textDecorationStyle, s("extext").textDecorationStyle, s("extext","::after").content, s("untext").textDecorationStyle, s("untext").color],
   linkTransition: [s("intext").transition, s("r-ext").transition],
   extArrow: s("r-ext","::after").content,
+  imgIndent: [s("lp-imgline").textIndent, s("r-imgp").textIndent],
   emphasis: /dot/.test(s("em").textEmphasis || ""),
   emphasisStyle: [s("em").fontStyle, (s("em").textEmphasisPosition || ""), bg(s("emmark")), bg(s("sourceem")), /dot/.test(s("emmark").textEmphasis || "")],
   footnote: [s("fnnum").fontSize, s("fndef").fontSize, s("fndef").borderInlineStartWidth, s("fndef").textIndent],
@@ -277,6 +280,11 @@ out.coreInlinePairs = liveListLines.every(line => {
 const userStyle = document.createElement("style");
 userStyle.textContent = ".markdown-preview-view ul,.markdown-preview-view ol,.cm-list{padding-left:1.2em !important;word-spacing:-.08em}";
 document.head.appendChild(userStyle);
+// v1.0.75：强调开关 —— 打开 lp-em-italic 后回到真斜体、不再画点
+document.body.classList.add("lp-em-italic");
+out.emItalic = [s("em").fontStyle, /dot/.test(s("em").textEmphasis || "")];
+document.body.classList.remove("lp-em-italic");
+
 document.body.classList.add("lp-paragraph-space");
 out.realEnv = {
   paraFirst: $("lp-lead-first").getBoundingClientRect().left,
@@ -533,6 +541,8 @@ const html = [
     "hover 无衬底 / 圆角，只靠颜色": out.hoverAudit.length === 3 && out.hoverAudit.every(a => a.present && a.noBg && a.noRadius && a.noBdb && a.hoverColor),
     "hover 专用色明暗两套都定义": out.linkHoverLight === "#123047" && out.linkHoverDarkDefined === true,
     "着重号改成 text-emphasis 逐字排点（单个西文字母也有点）": out.emphasis === true && out.emphasisStyle[0] === "normal" && /under/.test(out.emphasisStyle[1]) && out.emphasisStyle[2] === "none" && out.emphasisStyle[3] === "none" && out.emphasisStyle[4] === false,
+    "强调 · 用真斜体开关：打开后是斜体、不再画点": out.emItalic[0] === "italic" && out.emItalic[1] === false,
+    "图片行不带首行缩进（整行宽图不会被挤到下一行）": out.imgIndent[0] === "0px" && out.imgIndent[1] === "0px",
     "脚注上标 / 定义行 / 不缩进": parseFloat(out.footnote[0]) > 0 && out.footnote[1] === "14.4px" && out.footnote[2] === "1px" && out.footnote[3] === "0px",
     "关闭纸纹不误伤布纹": out.linen === true && out.noTexture === "none",
     "当前段落不铺色带、左缘一道朱红 2px": out.activeLineBg === "rgba(0, 0, 0, 0)" && out.activeMark[0] === '""' && out.activeMark[1] === "2px" && out.activeMark[2] === "rgb(176, 58, 44)",
