@@ -111,6 +111,7 @@ const dom = [
   '  <div class="cm-line"><div class="cm-table-widget" id="lp-widget"><div class="table-wrapper" id="lp-wrapper"><table><thead><tr><th id="lp-th">人物</th></tr></thead><tbody><tr><td id="lp-td">校对者</td></tr></tbody></table></div></div></div>',
   '  <div class="cm-line" id="lp-imgline"><div class="image-embed" id="lp-img"></div></div>',
   '  <div class="cm-line HyperMD-codeblock HyperMD-codeblock-bg" id="lp-codeblock">x = 1</div>',
+  '  <div class="cm-line cm-active HyperMD-header HyperMD-header-1" id="lp-active-h1">主控思想</div>',
 '  <div class="cm-line"><div class="cm-table-widget"><div class="table-cell-wrapper"><div id="cellline" class="cm-line cm-active">单元格文字</div></div></div></div>',
 '  <div id="lp-h1" class="cm-line HyperMD-header HyperMD-header-1"><span id="lp-h1text" class="cm-header cm-header-1">一级</span></div>',
 '  <div id="lp-h3" class="cm-line HyperMD-header HyperMD-header-3">三级</div>',
@@ -156,6 +157,8 @@ const coreCss = `
 .cm-formatting-list-ul,.cm-formatting-list-ol{font-variant-numeric:tabular-nums;padding-inline-start:var(--list-padding-inline-start)}
 .markdown-source-view.mod-cm6 .cm-line{position:relative;padding:0;white-space:pre-wrap}
 .cm-line.HyperMD-list-line{tab-size:var(--list-indent)}.markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock{max-inline-size:86%}
+/* 模拟真实环境：光标停在标题行上时，核心会把这一行的上内边距清成 0（带 !important） */
+.markdown-source-view.mod-cm6 .cm-line.cm-active[class*="HyperMD-header"]{padding-top:0!important}
 .markdown-source-view.mod-cm6 .cm-table-widget{padding:4px;margin:0 -4px !important;overflow-x:auto}
 .markdown-source-view.mod-cm6 .cm-table-widget .table-wrapper{width:fit-content}
 .markdown-source-view.mod-cm6 .cm-blockquote-border{display:inline-block}
@@ -564,6 +567,7 @@ const html = [
     "图片行不带首行缩进（整行宽图不会被挤到下一行）": out.imgIndent[0] === "0px" && out.imgIndent[1] === "0px",
     "实时预览代码块撑满版心（不被核心的 86% 上限限住）": out.codeBlockMax[0] === "none",
     "代码块有文线框、底色透明不变色": parseFloat(out.codeFrame[1]) <= 1.5 && /194, 194, 183|69, 71, 79/.test(String(out.codeFrame[0])) && out.codeFrame[2] === "rgba(0, 0, 0, 0)",
+    "光标进入一级标题时书牌框不矮一截（上内边距被顶回来）": css.includes("HyperMD-header-1.cm-active") && css.includes("padding-block: 0.6em !important"),
     "表格行悬停不铺灰底、改画文线灰下划线": (out.tableHoverToken === "transparent" || out.tableHoverToken === "") && out.tableHoverRule === true,
     "脚注上标 / 定义行 / 不缩进": parseFloat(out.footnote[0]) > 0 && out.footnote[1] === "14.4px" && out.footnote[2] === "1px" && out.footnote[3] === "0px",
     "关闭纸纹不误伤布纹": out.linen === true && out.noTexture === "none",
