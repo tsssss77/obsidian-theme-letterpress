@@ -110,6 +110,7 @@ const dom = [
   '  <div id="fndef" class="cm-line HyperMD-footnote">脚注定义</div>',
   '  <div class="cm-line"><div class="cm-table-widget" id="lp-widget"><div class="table-wrapper" id="lp-wrapper"><table><thead><tr><th id="lp-th">人物</th></tr></thead><tbody><tr><td id="lp-td">校对者</td></tr></tbody></table></div></div></div>',
   '  <div class="cm-line" id="lp-imgline"><div class="image-embed" id="lp-img"></div></div>',
+  '  <div class="cm-line HyperMD-codeblock HyperMD-codeblock-bg" id="lp-codeblock">x = 1</div>',
 '  <div class="cm-line"><div class="cm-table-widget"><div class="table-cell-wrapper"><div id="cellline" class="cm-line cm-active">单元格文字</div></div></div></div>',
 '  <div id="lp-h1" class="cm-line HyperMD-header HyperMD-header-1"><span id="lp-h1text" class="cm-header cm-header-1">一级</span></div>',
 '  <div id="lp-h3" class="cm-line HyperMD-header HyperMD-header-3">三级</div>',
@@ -154,7 +155,7 @@ const coreCss = `
 .markdown-source-view.is-live-preview{--list-padding-inline-start:var(--list-indent-editing);--list-marker-space:.25em}
 .cm-formatting-list-ul,.cm-formatting-list-ol{font-variant-numeric:tabular-nums;padding-inline-start:var(--list-padding-inline-start)}
 .markdown-source-view.mod-cm6 .cm-line{position:relative;padding:0;white-space:pre-wrap}
-.cm-line.HyperMD-list-line{tab-size:var(--list-indent)}
+.cm-line.HyperMD-list-line{tab-size:var(--list-indent)}.markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock{max-inline-size:86%}
 .markdown-source-view.mod-cm6 .cm-table-widget{padding:4px;margin:0 -4px !important;overflow-x:auto}
 .markdown-source-view.mod-cm6 .cm-table-widget .table-wrapper{width:fit-content}
 .markdown-source-view.mod-cm6 .cm-blockquote-border{display:inline-block}
@@ -238,6 +239,7 @@ const out = {
   linkTransition: [s("intext").transition, s("r-ext").transition],
   extArrow: s("r-ext","::after").content,
   imgIndent: [s("lp-imgline").textIndent, s("r-imgp").textIndent],
+  codeBlockMax: [s("lp-codeblock").maxInlineSize, s("lp-codeblock").width],
   emphasis: /dot/.test(s("em").textEmphasis || ""),
   emphasisStyle: [s("em").fontStyle, (s("em").textEmphasisPosition || ""), bg(s("emmark")), bg(s("sourceem")), /dot/.test(s("emmark").textEmphasis || "")],
   footnote: [s("fnnum").fontSize, s("fndef").fontSize, s("fndef").borderInlineStartWidth, s("fndef").textIndent],
@@ -556,6 +558,7 @@ const html = [
     "着重号改成 text-emphasis 逐字排点（单个西文字母也有点）": out.emphasis === true && out.emphasisStyle[0] === "normal" && /under/.test(out.emphasisStyle[1]) && out.emphasisStyle[2] === "none" && out.emphasisStyle[3] === "none" && out.emphasisStyle[4] === false,
     "强调 · 用真斜体开关：打开后是斜体、不再画点": out.emItalic[0] === "italic" && out.emItalic[1] === false,
     "图片行不带首行缩进（整行宽图不会被挤到下一行）": out.imgIndent[0] === "0px" && out.imgIndent[1] === "0px",
+    "实时预览代码块撑满版心（不被核心的 86% 上限限住）": out.codeBlockMax[0] === "none",
     "脚注上标 / 定义行 / 不缩进": parseFloat(out.footnote[0]) > 0 && out.footnote[1] === "14.4px" && out.footnote[2] === "1px" && out.footnote[3] === "0px",
     "关闭纸纹不误伤布纹": out.linen === true && out.noTexture === "none",
     "当前段落改为文字下划线（1px 朱红）": out.activeLineBg === "rgba(0, 0, 0, 0)" && out.activeMark[0] === "none" && out.activeUnderline[0] === "underline" && parseFloat(out.activeUnderline[1]) <= 1.5 && parseFloat(out.activeUnderline[3]) > 0,
