@@ -528,7 +528,7 @@ body.theme-dark {
   --table-border-color: var(--lp-rule);
   --table-header-background: transparent;
   --table-header-weight: 600;
-  --table-row-background-hover: var(--lp-tint);
+  --table-row-background-hover: transparent;   /* 悬停不铺底，改画下划线 */
   --table-column-first-border-width: 0px;
   --table-column-last-border-width: 0px;
 
@@ -1177,8 +1177,22 @@ body.lp-table-center-text .markdown-source-view.mod-cm6 .cm-table-widget td {
   border-bottom-color: var(--lp-rule-strong);
 }
 
+/* 表格行的悬停：之前是铺一层浅墨色底（像"选中一行"），现在改成和正文同款的
+   细灰下划线——在账本上轻轻划一道，不动纸面。阅读模式与实时预览的表格组件都算。 */
 .markdown-rendered tbody tr:hover td {
-  background: var(--lp-tint);
+  background: transparent;
+}
+
+/* 下划线要挂在单元格上：挂在 <tr> 上时，表格单元格会截断 text-decoration 的传播，
+   浏览器算出来是 underline、却画不出线。 */
+.markdown-rendered tbody tr:hover td,
+.markdown-rendered tbody tr:hover th,
+body .markdown-source-view.mod-cm6 .cm-table-widget tbody tr:hover td {
+  text-decoration-line: underline;
+  text-decoration-color: var(--lp-rule-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.26em;
+  text-decoration-skip-ink: auto;
 }
 
 /* —— 链接：内链安静（墨色 + 点线），外链露出来 —— */
