@@ -71,6 +71,13 @@ settings:
     type: class-toggle
     default: false
   -
+    id: lp-hide-code-lines
+    title: 代码 · 隐藏行号
+    description: 实时预览的代码块左侧默认有行号（每块从 1 开始，和
+      Obsidian 自带的行号互不影响）；打开这个开关就把它们隐藏。
+    type: class-toggle
+    default: false
+  -
     id: lp-hide-indent-guide
     title: 列表 · 隐藏缩进参考线
     description: 关掉清单左侧那条竖向细线，缩进本身不变。实时预览与阅读模式都生效。
@@ -797,7 +804,7 @@ body:not(.is-mobile) .workspace-split.mod-sidedock > .workspace-leaf-resize-hand
 .markdown-reading-view .markdown-rendered p:hover,
 .markdown-reading-view .markdown-rendered li:not(:has(ul, ol)):hover {
   text-decoration-line: underline;
-  text-decoration-color: color-mix(in srgb, var(--lp-vermilion) 52%, transparent);
+  text-decoration-color: color-mix(in srgb, var(--lp-rule-strong) 78%, transparent);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.26em;
   text-decoration-skip-ink: auto;
@@ -1013,9 +1020,9 @@ body.lp-paragraph-space .markdown-rendered p:not(li > p) + ol {
 }
 
 .markdown-rendered pre {
-  border: 1px solid var(--lp-rule);
-  border-radius: 2px;
-  background: var(--color-base-05);
+  border: 1px solid var(--lp-rule-strong);
+  border-radius: 0;
+  background: transparent;
   padding: 0.9em 1.05em;
   font-size: 0.84em;
   line-height: 1.7;
@@ -1044,12 +1051,60 @@ body.lp-paragraph-space .markdown-rendered p:not(li > p) + ol {
   border-color: var(--lp-rule-strong);
 }
 
-/* 实时预览的代码块：核心给了一道上限（只有版心宽度的 86%），于是灰框左贴边、
-   右边空出一截，看着整体偏左——把行宽调成 30 / 34 / 42 字都一样，因为是百分比。
-   这里撑满版心。选择器前面挂 body 是为了压过核心那套（回归脚本里核心 CSS
-   是故意注入在主题之后、逼主题选择器写够具体度的）。 */
+/* —— 代码块：文线框 + 行号 + 当前行灰线 ——
+   实时预览的代码块是按行渲染的（一行一个 .cm-line），所以：
+   · 框：每行加左右一道 1px 文线，首行/末行再加上下边框，拼出完整的框；
+   · 底：不填色、和纸面同色；核心会给代码行刷一层 3.5% 的墨色、光标所在行又刷成透明，
+     看起来"会变色"，这里统一透明，从头到尾一致；
+   · 宽：核心还给过一道 max-inline-size: 86%（左贴边、右边空一截），一并撑满版心。 */
 body .markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock {
   max-inline-size: none;
+  background-color: transparent;
+  border-inline: 1px solid var(--lp-rule-strong);
+  padding-inline-end: 0.9em;
+}
+
+body .markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock-begin {
+  border-block-start: 1px solid var(--lp-rule-strong);
+}
+
+body .markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock-end {
+  border-block-end: 1px solid var(--lp-rule-strong);
+}
+
+/* 当前光标所在的代码行：上下各一道更淡的灰细线（VSCode 那种行标记，但不填底色） */
+body .markdown-source-view.mod-cm6 .cm-line.cm-active.HyperMD-codeblock {
+  box-shadow: inset 0 1px 0 var(--lp-rule), inset 0 -1px 0 var(--lp-rule);
+}
+
+/* 行号：每个代码块从 1 开始（开头围栏行负责归零），默认开；
+   在 Style Settings 里开「代码 · 隐藏行号」会给 body 加 .lp-hide-code-lines 关掉。 */
+body:not(.lp-hide-code-lines) .markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock {
+  position: relative;
+  padding-inline-start: 3.1em;
+}
+
+body:not(.lp-hide-code-lines) .markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock-begin,
+body:not(.lp-hide-code-lines) .markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock-begin + .cm-line {
+  counter-reset: lp-codeline;
+}
+
+body:not(.lp-hide-code-lines) .markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock:not(.HyperMD-codeblock-begin):not(.HyperMD-codeblock-end) {
+  counter-increment: lp-codeline;
+}
+
+body:not(.lp-hide-code-lines) .markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock:not(.HyperMD-codeblock-begin):not(.HyperMD-codeblock-end)::before {
+  content: counter(lp-codeline);
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 2.2em;
+  padding-inline-end: 0.45em;
+  text-align: end;
+  line-height: inherit;
+  color: var(--lp-ink-faint);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }
 
 /* —— 表格：账簿。双线表头、竖发丝线、注释体数字 —— */
@@ -2153,7 +2208,7 @@ input[type="range"] {
      图片的盒子下面），一律排除。 */
 body .markdown-source-view.mod-cm6 .cm-line.cm-active:not([class*="HyperMD-quote"]):not([class*="HyperMD-header"]):not(.HyperMD-codeblock):not(.cm-hmd-frontmatter):not(:has(.image-embed)):not(.cm-table-widget *) {
   text-decoration-line: underline;
-  text-decoration-color: color-mix(in srgb, var(--lp-vermilion) 58%, transparent);
+  text-decoration-color: var(--lp-rule-strong);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.26em;
   text-decoration-skip-ink: auto;
