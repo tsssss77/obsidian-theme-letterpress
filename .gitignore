@@ -1,0 +1,6 @@
+# 只忽略本地/系统垃圾；主题、插件与截图都入库
+.workbuddy/
+*.bak
+*.tmp
+.DS_Store
+Thumbs.db

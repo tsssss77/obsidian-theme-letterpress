@@ -11,7 +11,7 @@
 ## 可选插件：玉佩挂饰（Letterpress Jade Sway）
 
 主题本体不带玉佩（那张手绘 SVG 内联进 CSS 会多出 ~160 KB）。想要的话装仓库里的
-`plugin/letterpress-jade-sway/` 这个插件：把它整个文件夹放到 `<vault>/.obsidian/plugins/`，
+`obsidian/plugins/letterpress-jade-sway/` 这个插件：把它整个文件夹放到 `<vault>/.obsidian/plugins/`，
 在「设置 → 第三方插件」里启用即可。
 
 效果：在「标题 · 古籍样式」的标题框右下角挂一枚玉佩——绳圈接在标题框下沿，
@@ -116,11 +116,34 @@
 
 ## 安装
 
-手动安装：
+仓库里 `obsidian/` 这个文件夹的**目录结构和真实配置一模一样**，下载完把这个文件夹里的东西
+拖进你库的 `.obsidian/` 就行，不用在仓库里找文件：
 
-1. 下载或克隆本仓库；
-2. 把 `theme.css`、`manifest.json` 放进 `<你的库>/.obsidian/themes/Letterpress/`；
-3. 打开 Obsidian → 设置 → 外观 → 主题 → 选 **Letterpress**。
+```
+obsidian/
+├─ themes/
+│  └─ Letterpress/            ← 主题本体（theme.css + manifest.json）
+└─ plugins/
+   ├─ letterpress-jade-sway/     ← 玉佩摆动（可选）
+   └─ letterpress-sidebar-sync/  ← 侧栏宽度同步（可选）
+```
+
+1. 下载或克隆本仓库（GitHub 右上角 `Code → Download ZIP` 也可以）；
+2. 把 `obsidian/` 里的 `themes`、`plugins` 两个文件夹拖进 `<你的库>/.obsidian/`（同名就覆盖）；
+3. 打开 Obsidian → 设置 → 外观 → 主题 → 选 **Letterpress**；
+4. 要用插件的话：设置 → 第三方插件 → 关闭安全模式 → 启用 `letterpress-jade-sway` / `letterpress-sidebar-sync`。
+
+> `.obsidian` 是隐藏文件夹：macOS 在访达里按 <kbd>⌘</kbd>+<kbd>⇧</kbd>+<kbd>.</kbd> 显示，
+> Windows 在资源管理器「查看」里勾上「隐藏的项目」。
+
+## 仓库结构
+
+| 路径 | 是什么 |
+| --- | --- |
+| `obsidian/` | **要装的东西**，结构和 `.obsidian/` 完全一致，整个拖进去即可 |
+| `assets/` | README 里的截图 |
+| `CHANGELOG.md` | 每个版本的改动 |
+| `LICENSE` | MIT |
 
 ## 样式设置（可选）
 
@@ -154,9 +177,9 @@
 
 ## 可选插件：侧栏宽度同步
 
-`plugin/letterpress-sidebar-sync/` 是一个约 140 行的可选插件，只做一件事：让**悬浮侧栏**与**固定侧栏**共用一个宽度——拖任意一边，另一边跟着变，宽度交给 Obsidian 自己的 workspace 布局记忆（重启后仍在）。
+`obsidian/plugins/letterpress-sidebar-sync/` 是一个约 140 行的可选插件，只做一件事：让**悬浮侧栏**与**固定侧栏**共用一个宽度——拖任意一边，另一边跟着变，宽度交给 Obsidian 自己的 workspace 布局记忆（重启后仍在）。
 
-安装：把 `plugin/letterpress-sidebar-sync/` 整个目录复制到 `<你的库>/.obsidian/plugins/`，在设置里启用。**主题本身不依赖它**：没装时悬浮侧栏宽度回退到 Style Settings 里的「悬浮侧栏宽度」。
+安装：把 `obsidian/plugins/letterpress-sidebar-sync/` 整个目录复制到 `<你的库>/.obsidian/plugins/`，在设置里启用。**主题本身不依赖它**：没装时悬浮侧栏宽度回退到 Style Settings 里的「悬浮侧栏宽度」。
 
 > 它用到了 Obsidian 的内部接口（`split.size` / `setSize` / `requestSaveLayout`），Obsidian 大版本更新后可能需要跟进。
 
@@ -182,12 +205,12 @@ body.theme-dark  { --lp-ink-blue: #8fb6cb; --lp-vermilion: #e0796a; }
 
 ## 开发 / 回归检查
 
-`.workbuddy/verify-theme.cjs` 是一个不启动 Obsidian 的回归脚本：把 `theme.css` 注入一份模拟 Obsidian DOM 的样张，用无头浏览器（Edge 或 Chrome）读取计算样式与元素坐标，跑 **67 条断言**（首行缩进、列表几何、引用、callout、表格、标签双框、开关行为等）。
+主题在本机用一份**不启动 Obsidian** 的回归脚本做检查：把 `theme.css` 注入一份模拟 Obsidian
+DOM 的样张，用无头浏览器（Edge / Chrome）读取计算样式和元素坐标，目前跑 **74 条断言**
+（首行缩进、列表几何、引用、callout、表格、代码块与行号、古籍标题与印章排版、各项开关……）。
 
-```bash
-node .workbuddy/verify-theme.cjs
-# 指定浏览器：LETTERPRESS_BROWSER=C:/path/to/msedge.exe node .workbuddy/verify-theme.cjs
-```
+那套脚本属于开发工具，**不放在这个仓库里**（免得仓库里混进一堆只有作者用得上的文件）；
+仓库只保留「用户要装的东西 + 说明 + 截图」。
 
 注意：它模拟的是核心 DOM，**PASS 不等于真机视觉正确**——改完仍要在真实笔记里看一眼。
 ## 许可
