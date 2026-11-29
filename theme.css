@@ -3685,6 +3685,21 @@ body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-1
   margin-block: 0;
 }
 
+/* 光标停在标题行上时，核心（或某个插件）会把这一行的 padding-top 清成 0 —— 而且带
+   !important。于是书牌框比别的标题矮一截、文字和印章顶到内框线上，看着"字跑框外面去了"。
+   这里用同样的 !important 把上内边距顶回来，保证光标进不进入都是同一个框。 */
+body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.cm-active[class*="HyperMD-header-1"],
+body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-1.cm-active {
+  padding-block: 0.6em !important;
+}
+
+/* 二级标题同理：光标进去时上内边距被清掉，文武线离字的距离会跳一下。
+   按同一个 !important 优先级顶回 0.2em / 0.42em。 */
+body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.cm-active[class*="HyperMD-header-2"],
+body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-2.cm-active {
+  padding-block: 0.2em 0.42em !important;
+}
+
 body.lp-classic-headings .markdown-reading-view .markdown-rendered h1:not(.inline-title)::before,
 body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-1::before {
   content: "";
