@@ -1600,6 +1600,13 @@ body.lp-classic-headings.lp-seal .metadata-container::after {
   color: var(--lp-ink-faint);
 }
 
+/* 属性区：列表类的值（多选 / 标签）核心给容器加了 8px 左内边距，于是 chip 比
+   文本类、数字类的值整体右移 8px，一行一个缩进看着就"对不齐"。清零，
+   让所有类型的值都从版记的同一列开始。 */
+.metadata-container .metadata-property-value .multi-select-container {
+  padding-inline-start: 0;
+}
+
 .metadata-property {
   background: transparent;
   box-shadow: none;
