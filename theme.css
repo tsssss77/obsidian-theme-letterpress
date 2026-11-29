@@ -3685,18 +3685,16 @@ body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-1
   margin-block: 0;
 }
 
-/* 光标停在标题行上时，核心（或某个插件）会把这一行的 padding-top 清成 0 —— 而且带
-   !important。于是书牌框比别的标题矮一截、文字和印章顶到内框线上，看着"字跑框外面去了"。
-   这里用同样的 !important 把上内边距顶回来，保证光标进不进入都是同一个框。 */
-body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.cm-active[class*="HyperMD-header-1"],
-body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-1.cm-active {
+/* 核心会在某些时机把这行标题的 padding-top 清成 0（带 !important）：光标停在这一行时
+   会清，别的时机也会（实测同一套 class 的两条 H2，一条 0 一条 0.2em）。结果就是书牌框
+   有的高有的矮、文字和印章顶到内框线上，光标进出还会让框"抽"一下。
+   所以这里不再区分状态，直接给所有一级标题钉死内边距（同样的 !important 优先级）。 */
+body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-1 {
   padding-block: 0.6em !important;
 }
 
-/* 二级标题同理：光标进去时上内边距被清掉，文武线离字的距离会跳一下。
-   按同一个 !important 优先级顶回 0.2em / 0.42em。 */
-body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.cm-active[class*="HyperMD-header-2"],
-body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-2.cm-active {
+/* 二级标题同理：不钉死的话，光标进出时文武线到字的距离会跳一下。 */
+body.lp-classic-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-2 {
   padding-block: 0.2em 0.42em !important;
 }
 
