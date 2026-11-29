@@ -1600,11 +1600,21 @@ body.lp-classic-headings.lp-seal .metadata-container::after {
   color: var(--lp-ink-faint);
 }
 
-/* 属性区：列表类的值（多选 / 标签）核心给容器加了 8px 左内边距，于是 chip 比
-   文本类、数字类的值整体右移 8px，一行一个缩进看着就"对不齐"。清零，
-   让所有类型的值都从版记的同一列开始。 */
+/* 属性区：值的左缘对齐。
+   1) 核心给列表值的容器加了 8px 左内边距 → 清零；
+   2) chip（标签 / 多值）的文字本身在 .multi-select-pill-content 上还带 5.46px 左外边距，
+      所以就算容器对齐了，标签行的字仍然比文本类的值靠右一点点 → 一并清零；
+   3) 最后给"所有类型"的值统一加 8px 内边距，整列离属性名稍微松一点，保持整齐。 */
+.metadata-container .metadata-property-value {
+  padding-inline-start: 8px;
+}
+
 .metadata-container .metadata-property-value .multi-select-container {
   padding-inline-start: 0;
+}
+
+.metadata-container .metadata-property-value .multi-select-pill-content {
+  margin-inline-start: 0;
 }
 
 .metadata-property {
