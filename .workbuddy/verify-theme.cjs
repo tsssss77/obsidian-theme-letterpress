@@ -590,6 +590,7 @@ const html = [
     "古籍标题：H5 是墨色小菱形、H6 无装饰": parseFloat(out.classicH5[0]) >= 5 && out.classicH5[1] === "rgb(31, 32, 25)" && out.classicH6 === "none",
     "古籍标题：当前标题整组变朱红": out.classicTint[0] === "rgb(176, 58, 44)" && out.classicTint[1] === "rgb(31, 32, 25)",
     "古籍标题：印章按开关出现、朱红底、方形按字数折行": out.classicSeal[0] === '"天水"' && out.classicSeal[1] === "rgb(176, 58, 44)" && out.classicSeal[2] === "inline-flex" && Math.abs(parseFloat(out.classicSeal[3]) - parseFloat(out.classicSeal[4])) < 0.5 && parseFloat(out.classicSeal[3]) >= 15,
+    "印章排版按字宽折行（ic 单位，不受字体宽窄影响）": css.includes("2ic"),
     "古籍标题：印章文字没带引号也不会整个消失（退回初始值）": out.classicSealFallback === '"天水"',
     "侧栏宽度回退值 320px、把手可见": out.sideFallback[0] === "320px" && out.sideFallback[1] === "320px" && out.sideFallback[2] === "block" && out.sideFallback[3] !== "none",
     "插件变量覆盖左栏、右栏独立": out.sideSynced[0] === "312px" && out.sideSynced[1] === "320px",
