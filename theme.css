@@ -1577,9 +1577,10 @@ body.lp-classic-headings.lp-seal .metadata-container::after {
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  inline-size: 2.2em;
-  block-size: 2.2em;
-  padding: 0.1em 0.14em;
+  inline-size: 2.6em;
+  block-size: 2.6em;
+  padding-block: 0.16em;
+  padding-inline: calc((2.6em - 2ic - 0.5em) / 2);
   font-family: var(--lp-seal-font, KaiTi, "STKaiti", "楷体", serif);
   font-size: 21px;
   line-height: 1.05;
@@ -3732,15 +3733,17 @@ body.lp-classic-headings.lp-seal .inline-title::after {
   align-items: center;
   justify-content: center;
   margin-inline-start: 0.55em;
-  padding: 0.14em 0.18em;
+  /* 左右内边距反推：让内容宽度 = 2ic + 0.08em，第 3 个字必换行（与字体宽窄无关） */
+  padding-block: 0.16em;
+  padding-inline: calc((2.6em - 2ic - 0.5em) / 2);
   box-sizing: border-box;
-  inline-size: 2.2em;
-  block-size: 2.2em;
+  inline-size: 2.6em;
+  block-size: 2.6em;
   vertical-align: middle;
   position: relative;
   top: -0.18em;
   font-family: var(--lp-seal-font, KaiTi, "STKaiti", "楷体", serif);
-  font-size: 0.55em;
+  font-size: 0.5em;
   line-height: 1.1;
   letter-spacing: 0;
   text-align: center;
@@ -3759,15 +3762,17 @@ body.lp-classic-headings.lp-seal .markdown-source-view.mod-cm6 .cm-line.HyperMD-
   align-items: center;
   justify-content: center;
   margin-inline-start: 0.55em;
-  padding: 0.14em 0.18em;
+  /* 左右内边距反推：让内容宽度 = 2ic + 0.08em，第 3 个字必换行（与字体宽窄无关） */
+  padding-block: 0.16em;
+  padding-inline: calc((2.6em - 2ic - 0.5em) / 2);
   box-sizing: border-box;
-  inline-size: 2.2em;
-  block-size: 2.2em;
+  inline-size: 2.6em;
+  block-size: 2.6em;
   vertical-align: middle;
   position: relative;
   top: -0.18em;
   font-family: var(--lp-seal-font, KaiTi, "STKaiti", "楷体", serif);
-  font-size: 0.55em;
+  font-size: 0.5em;
   line-height: 1.1;
   letter-spacing: 0;
   text-align: center;
