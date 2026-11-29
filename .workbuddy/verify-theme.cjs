@@ -416,6 +416,7 @@ out.activeLineBg = s("lp-active").backgroundColor;
 out.activeMark = [s("lp-active", "::after").content, s("lp-active", "::after").width, s("lp-active", "::after").backgroundColor];
 out.activeUnderline = [s("lp-active").textDecorationLine, s("lp-active").textDecorationThickness, s("lp-active").textDecorationColor, s("lp-active").textUnderlineOffset];
 out.activeUnderlineOther = [s("lp-active-quote").textDecorationLine, s("cellline").textDecorationLine];
+out.hoverUnderline = [...document.styleSheets].some(sh => { try { return [...sh.cssRules].some(r => r.selectorText && /\.markdown-rendered p:hover/.test(r.selectorText) && /underline/.test(r.cssText)); } catch (e) { return false; } });
 out.activeMarkLeft = s("lp-active", "::after").insetInlineStart;
 out.activeQuoteMark = s("lp-active-quote", "::after").content;
 out.activeCellMark = s("cellline", "::after").content;
@@ -563,6 +564,7 @@ const html = [
     "关闭纸纹不误伤布纹": out.linen === true && out.noTexture === "none",
     "当前段落改为文字下划线（1px 朱红）": out.activeLineBg === "rgba(0, 0, 0, 0)" && out.activeMark[0] === "none" && out.activeUnderline[0] === "underline" && parseFloat(out.activeUnderline[1]) <= 1.5 && parseFloat(out.activeUnderline[3]) > 0,
     "下划线颜色是朱红调、引用与表格里的当前行不加下划线": (String(out.activeUnderline[2]).includes("0.690196") || String(out.activeUnderline[2]).includes("176, 58, 44")) && String(out.activeUnderline[2]).includes("/") && out.activeUnderlineOther[0] === "none" && out.activeUnderlineOther[1] === "none",
+    "阅读模式悬停段落会浮现朱红下划线（:hover）": out.hoverUnderline === true,
     "引用 / 表格单元格里的当前行不重复画线": out.activeQuoteMark === "none" && out.activeCellMark === "none",
     "标题行不画当前段落竖线（::after 留给右侧装饰）": out.activeHeadingMark[0] === "none",
     "古籍标题：H1 是外粗内细双线框": out.classicH1[0] === "3px" && out.classicH1[1] === "1px",
