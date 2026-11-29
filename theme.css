@@ -1032,6 +1032,14 @@ body.lp-paragraph-space .markdown-rendered p:not(li > p) + ol {
   border-color: var(--lp-rule-strong);
 }
 
+/* 实时预览的代码块：核心给了一道上限（只有版心宽度的 86%），于是灰框左贴边、
+   右边空出一截，看着整体偏左——把行宽调成 30 / 34 / 42 字都一样，因为是百分比。
+   这里撑满版心。选择器前面挂 body 是为了压过核心那套（回归脚本里核心 CSS
+   是故意注入在主题之后、逼主题选择器写够具体度的）。 */
+body .markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock {
+  max-inline-size: none;
+}
+
 /* —— 表格：账簿。双线表头、竖发丝线、注释体数字 —— */
 /* 表格按内容宽度收缩、整块居中，像铅印书里嵌在版心中央的一块表，
    而不是拉满整行。核心 CSS 只给了 .markdown-rendered table 的
