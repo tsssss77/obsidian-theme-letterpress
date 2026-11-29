@@ -15,6 +15,23 @@
 
 ---
 
+## v1.0.98 — 2026-11-29
+
+### 修：属性区里列表类（标签 / 多值）的值比文本类的值右移 8px
+
+核心给列表值的容器 `.multi-select-container` 加了一道 `padding-inline-start: 8px`，
+而文本类（`.metadata-input-longtext`）、数字类（`.metadata-input-number`）都是 0——
+于是"类型 → 主题样张"、"字数 → 1200"这些贴左边，而"人物 → 校对者"、"tags → letterpress"
+的 chip 整体右移 8px，牌记里一行一个缩进，看着对不齐。
+
+修法：`padding-inline-start: 0`（选择器写到 `.metadata-container .metadata-property-value`，
+保证压得住核心那条同优先级的规则）。
+
+回归：样张里补了一个「列表类属性值」+ 核心的 8px mock，断言"列表类与文本类值左缘对齐"，
+**75/75 PASS**。
+
+---
+
 ## v1.0.97 — 2026-11-29
 
 ### 印章排版写死：不管字体多窄，都保证"每行两个字"
