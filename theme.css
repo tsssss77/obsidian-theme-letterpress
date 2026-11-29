@@ -791,6 +791,18 @@ body:not(.is-mobile) .workspace-split.mod-sidedock > .workspace-leaf-resize-hand
 }
 
 /* —— 段落：首行缩进 + 两端对齐 —— */
+/* 阅读模式：鼠标停在哪一段，那一段的文字就浮起一道朱红细下划线。
+   和实时预览里"当前段落"的下划线同一套观感（更淡一点，因为悬停是临时动作）。
+   纯 :hover，移开即消失；列表项只给"最内层"的那种，免得父子一起亮。 */
+.markdown-reading-view .markdown-rendered p:hover,
+.markdown-reading-view .markdown-rendered li:not(:has(ul, ol)):hover {
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, var(--lp-vermilion) 52%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.26em;
+  text-decoration-skip-ink: auto;
+}
+
 .markdown-rendered p {
   text-indent: 2em;
   margin-block: var(--p-spacing);
